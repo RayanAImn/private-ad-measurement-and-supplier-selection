@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent
 SPDZ = (ROOT.parent / "MP-SPDZ").resolve()
 SUPPLIERS = ("S1", "S2", "S3")
 TIMEOUT = 300
+UNLOGGED_CLIENTS = ("marketing", "procurement")
 
 
 class PipelineError(Exception):
@@ -43,9 +44,15 @@ def _phase(program, clients, port, logs):
     procs, files = {}, []
 
     def start(name, cmd, **kw):
-        f = open(logs / (name + ".log"), "w")
-        files.append(f)
-        procs[name] = subprocess.Popen([str(c) for c in cmd], stdout=f, stderr=subprocess.STDOUT, **kw)
+        if name in UNLOGGED_CLIENTS:
+            # These clients print their own authorized result to their own console.
+            # The pipeline must not copy that into shared run logs (SRS: no private
+            # results in logs), so their console output is discarded here.
+            out = subprocess.DEVNULL
+        else:
+            out = open(logs / (name + ".log"), "w")
+            files.append(out)
+        procs[name] = subprocess.Popen([str(c) for c in cmd], stdout=out, stderr=subprocess.STDOUT, **kw)
 
     try:
         start("operators", ["Scripts/ring.sh", program], cwd=SPDZ, env={**os.environ, "PORT": str(port)})
@@ -70,8 +77,20 @@ def _phase(program, clients, port, logs):
             f.close()
 
 
-def run_job(fixtures, work, port=17000):
-    """Return ({role: view}, timings) for the job described by `fixtures`."""
+def compile_psi():
+    _check_call(["./compile.py", "-R", "64", ROOT / "mpc" / "campus_psi.mpc"], "COMPILE_FAILED", cwd=SPDZ)
+
+
+def compile_select(params):
+    _check_call(["./compile.py", "-R", "64", ROOT / "mpc" / "campus_select.mpc", *params], "COMPILE_FAILED", cwd=SPDZ)
+
+
+def run_job(fixtures, work, port=17000, compile_programs=True):
+    """Return ({role: view}, timings) for the job described by `fixtures`.
+
+    compile_programs=False reuses bytecode compiled earlier for the same public
+    parameters (used by evaluate_project.py to time compilation separately).
+    """
     fixtures, work = Path(fixtures).resolve(), Path(work).resolve()
     if not (SPDZ / "Scripts" / "ring.sh").exists():
         raise PipelineError("MPC_BACKEND_MISSING")
@@ -96,7 +115,8 @@ def run_job(fixtures, work, port=17000):
     prepared = time.time()
 
     # Phase 1: private intersection-sum (Member 2).
-    _check_call(["./compile.py", "-R", "64", ROOT / "mpc" / "campus_psi.mpc"], "COMPILE_FAILED", cwd=SPDZ)
+    if compile_programs:
+        compile_psi()
     client = ROOT / "clients" / "gateway_client.py"
     _phase("campus_psi", [
         ("platform", [py, client, "platform", "--input", inputs / "platform.json"]),
@@ -106,7 +126,8 @@ def run_job(fixtures, work, port=17000):
     measured = time.time()
 
     # Phase 2: supplier optimization and selection (Member 3).
-    _check_call(["./compile.py", "-R", "64", ROOT / "mpc" / "campus_select.mpc", *params], "COMPILE_FAILED", cwd=SPDZ)
+    if compile_programs:
+        compile_select(params)
     client = ROOT / "clients" / "select_client.py"
     _phase("campus_select-" + "-".join(map(str, params)),
            [(s, [py, client, s, "--input", inputs / (s + ".json"), "--out", outputs / (s + ".json")])

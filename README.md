@@ -30,6 +30,7 @@ Privacy techniques (course slides): additive/replicated **secret sharing** (deck
 | `registry.py`, `gateway.py`, `pipeline.py` | SQLite run registry and the orchestrator that runs both MPC phases once per job | |
 | `webapp.py`, `web/index.html`, `demo_presets.py` | Role-based demo page and its four scenarios | |
 | `test_gateway.py` | Registry, gateway and web API tests | |
+| `evaluate_project.py`, `evaluation/` | Evaluation script and its results ([REPORT.md](evaluation/REPORT.md)) | |
 | `docs/` | Member handoff notes; [GATEWAY_AND_DEMO.md](docs/GATEWAY_AND_DEMO.md) | |
 | `SRS.pdf`, `term-project-guidelines.pdf` | Requirements spec and course guidelines | |
 
@@ -59,4 +60,5 @@ See [docs/MEMBER2_HANDOFF.md](docs/MEMBER2_HANDOFF.md) and [docs/MEMBER3_HANDOFF
 | Procurement and supplier output clients | Done |
 | MP-SPDZ Docker environment | Done (`docker/`) |
 | Run registry (SQLite), gateway, role-based demo page | Done; 4 demo scenarios run through real MPC |
-| Evaluation, slides | Not started |
+| Evaluation | Done: [evaluation/REPORT.md](evaluation/REPORT.md) (8/8 scenarios correct, warm run median 3.59 s) |
+| Slides | Not started |

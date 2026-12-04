@@ -1,0 +1,469 @@
+{
+  "environment": {
+    "date": "2026-12-04",
+    "cpu": "AMD Ryzen 5 4600H with Radeon Graphics",
+    "cpus_available": 8,
+    "memory_gb": 11.7,
+    "os": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "mpspdz": "0.4.0",
+    "protocol": "replicated-ring-party.x (3 parties, semi-honest, 64-bit ring), all on one machine"
+  },
+  "performance": {
+    "compile_s": {
+      "campus_psi": 0.8,
+      "campus_select": 1.49
+    },
+    "cold_run": {
+      "preparation_s": 0.39,
+      "measurement_s": 2.24,
+      "selection_s": 2.89,
+      "total_s": 5.53
+    },
+    "warm_runs": [
+      {
+        "preparation_s": 0.4,
+        "measurement_s": 1.66,
+        "selection_s": 1.52,
+        "total_s": 3.59,
+        "measurement_mpspdz_s": 1.50488,
+        "selection_mpspdz_s": 1.33352
+      },
+      {
+        "preparation_s": 0.4,
+        "measurement_s": 1.72,
+        "selection_s": 1.47,
+        "total_s": 3.59,
+        "measurement_mpspdz_s": 1.54434,
+        "selection_mpspdz_s": 1.33006
+      },
+      {
+        "preparation_s": 0.44,
+        "measurement_s": 1.77,
+        "selection_s": 1.57,
+        "total_s": 3.77,
+        "measurement_mpspdz_s": 1.61309,
+        "selection_mpspdz_s": 1.4041
+      },
+      {
+        "preparation_s": 0.41,
+        "measurement_s": 1.81,
+        "selection_s": 1.48,
+        "total_s": 3.7,
+        "measurement_mpspdz_s": 1.6463,
+        "selection_mpspdz_s": 1.31789
+      },
+      {
+        "preparation_s": 0.43,
+        "measurement_s": 1.66,
+        "selection_s": 1.46,
+        "total_s": 3.55,
+        "measurement_mpspdz_s": 1.53674,
+        "selection_mpspdz_s": 1.33029
+      }
+    ],
+    "warm_total_median_s": 3.59,
+    "warm_total_slowest_s": 3.77,
+    "mpspdz_online_median_s": {
+      "measurement": 1.544,
+      "selection": 1.33
+    },
+    "communication": {
+      "measurement": {
+        "mpspdz_time_s": 1.5221,
+        "global_data_mb": 51.2424,
+        "rounds": 238
+      },
+      "selection": {
+        "mpspdz_time_s": 1.32759,
+        "global_data_mb": 14.0354,
+        "rounds": 166
+      }
+    },
+    "plain_median_ms": 2.903,
+    "overhead_factor": 1237,
+    "role_fields": {
+      "marketing": [
+        "A.state",
+        "A.count",
+        "A.capped_spend",
+        "B.state",
+        "B.count",
+        "B.capped_spend"
+      ],
+      "procurement": [
+        "state",
+        "campaign",
+        "quantity",
+        "allocation.S1",
+        "allocation.S2",
+        "allocation.S3",
+        "landed_cost"
+      ],
+      "S1": [
+        "quantity"
+      ],
+      "S2": [
+        "quantity"
+      ],
+      "S3": [
+        "quantity"
+      ],
+      "platform": [
+        "state"
+      ],
+      "coordinator": [
+        "state"
+      ]
+    }
+  },
+  "correctness": [
+    {
+      "scenario": "baseline",
+      "description": "SRS fixture",
+      "match": true,
+      "mismatched_roles": [],
+      "marketing": {
+        "A": {
+          "state": "RELEASED",
+          "count": 18,
+          "capped_spend": 145000
+        },
+        "B": {
+          "state": "RELEASED",
+          "count": 23,
+          "capped_spend": 185000
+        }
+      },
+      "procurement": {
+        "state": "RECOMMENDED",
+        "campaign": "A",
+        "quantity": 40,
+        "allocation": {
+          "S1": 25,
+          "S2": 15,
+          "S3": 0
+        },
+        "landed_cost": 81000
+      },
+      "awards": [
+        25,
+        15,
+        0
+      ],
+      "owners_received_no_output": true,
+      "log_leaks": []
+    },
+    {
+      "scenario": "k9",
+      "description": "A has 9 matched buyers",
+      "match": true,
+      "mismatched_roles": [],
+      "marketing": {
+        "A": {
+          "state": "SUPPRESSED"
+        },
+        "B": {
+          "state": "RELEASED",
+          "count": 23,
+          "capped_spend": 185000
+        }
+      },
+      "procurement": {
+        "state": "RECOMMENDED",
+        "campaign": "B",
+        "quantity": 60,
+        "allocation": {
+          "S1": 25,
+          "S2": 35,
+          "S3": 0
+        },
+        "landed_cost": 121000
+      },
+      "awards": [
+        25,
+        35,
+        0
+      ],
+      "owners_received_no_output": true,
+      "log_leaks": []
+    },
+    {
+      "scenario": "k10",
+      "description": "A has 10 matched buyers",
+      "match": true,
+      "mismatched_roles": [],
+      "marketing": {
+        "A": {
+          "state": "RELEASED",
+          "count": 10,
+          "capped_spend": 122500
+        },
+        "B": {
+          "state": "RELEASED",
+          "count": 23,
+          "capped_spend": 185000
+        }
+      },
+      "procurement": {
+        "state": "RECOMMENDED",
+        "campaign": "B",
+        "quantity": 60,
+        "allocation": {
+          "S1": 25,
+          "S2": 35,
+          "S3": 0
+        },
+        "landed_cost": 121000
+      },
+      "awards": [
+        25,
+        35,
+        0
+      ],
+      "owners_received_no_output": true,
+      "log_leaks": []
+    },
+    {
+      "scenario": "edges",
+      "description": "64 exposures, refund to 0, second capped buyer, out-of-window row",
+      "match": true,
+      "mismatched_roles": [],
+      "marketing": {
+        "A": {
+          "state": "RELEASED",
+          "count": 19,
+          "capped_spend": 242500
+        },
+        "B": {
+          "state": "RELEASED",
+          "count": 23,
+          "capped_spend": 185000
+        }
+      },
+      "procurement": {
+        "state": "RECOMMENDED",
+        "campaign": "A",
+        "quantity": 40,
+        "allocation": {
+          "S1": 25,
+          "S2": 15,
+          "S3": 0
+        },
+        "landed_cost": 81000
+      },
+      "awards": [
+        25,
+        15,
+        0
+      ],
+      "owners_received_no_output": true,
+      "log_leaks": []
+    },
+    {
+      "scenario": "no_stock",
+      "description": "No supplier stock",
+      "match": true,
+      "mismatched_roles": [],
+      "marketing": {
+        "A": {
+          "state": "RELEASED",
+          "count": 18,
+          "capped_spend": 145000
+        },
+        "B": {
+          "state": "RELEASED",
+          "count": 23,
+          "capped_spend": 185000
+        }
+      },
+      "procurement": {
+        "state": "NO_RECOMMENDATION"
+      },
+      "awards": [
+        0,
+        0,
+        0
+      ],
+      "owners_received_no_output": true,
+      "log_leaks": []
+    },
+    {
+      "scenario": "one_feasible",
+      "description": "45 units in stock (only A feasible)",
+      "match": true,
+      "mismatched_roles": [],
+      "marketing": {
+        "A": {
+          "state": "RELEASED",
+          "count": 18,
+          "capped_spend": 145000
+        },
+        "B": {
+          "state": "RELEASED",
+          "count": 23,
+          "capped_spend": 185000
+        }
+      },
+      "procurement": {
+        "state": "RECOMMENDED",
+        "campaign": "A",
+        "quantity": 40,
+        "allocation": {
+          "S1": 20,
+          "S2": 20,
+          "S3": 0
+        },
+        "landed_cost": 82000
+      },
+      "awards": [
+        20,
+        20,
+        0
+      ],
+      "owners_received_no_output": true,
+      "log_leaks": []
+    },
+    {
+      "scenario": "equal_scores",
+      "description": "Equal positive scores",
+      "match": true,
+      "mismatched_roles": [],
+      "marketing": {
+        "A": {
+          "state": "RELEASED",
+          "count": 18,
+          "capped_spend": 145000
+        },
+        "B": {
+          "state": "RELEASED",
+          "count": 23,
+          "capped_spend": 185000
+        }
+      },
+      "procurement": {
+        "state": "RECOMMENDED",
+        "campaign": "A",
+        "quantity": 40,
+        "allocation": {
+          "S1": 25,
+          "S2": 15,
+          "S3": 0
+        },
+        "landed_cost": 81000
+      },
+      "awards": [
+        25,
+        15,
+        0
+      ],
+      "owners_received_no_output": true,
+      "log_leaks": []
+    },
+    {
+      "scenario": "no_positive",
+      "description": "Scores 0 and -1",
+      "match": true,
+      "mismatched_roles": [],
+      "marketing": {
+        "A": {
+          "state": "RELEASED",
+          "count": 18,
+          "capped_spend": 145000
+        },
+        "B": {
+          "state": "RELEASED",
+          "count": 23,
+          "capped_spend": 185000
+        }
+      },
+      "procurement": {
+        "state": "NO_RECOMMENDATION"
+      },
+      "awards": [
+        0,
+        0,
+        0
+      ],
+      "owners_received_no_output": true,
+      "log_leaks": []
+    }
+  ],
+  "boundary": {
+    "k9": {
+      "state": "SUPPRESSED"
+    },
+    "k10": {
+      "state": "RELEASED",
+      "count": 10,
+      "capped_spend": 122500
+    }
+  },
+  "scaling": [
+    {
+      "quantity": 10,
+      "candidates_per_campaign": 66,
+      "compile_select_s": 0.51,
+      "selection_phase_median_s": 1.37,
+      "selection_mpspdz_median_s": 1.242,
+      "selection_data_mb": 0.908568,
+      "correct": true
+    },
+    {
+      "quantity": 25,
+      "candidates_per_campaign": 351,
+      "compile_select_s": 0.78,
+      "selection_phase_median_s": 1.39,
+      "selection_mpspdz_median_s": 1.244,
+      "selection_data_mb": 3.90828,
+      "correct": true
+    },
+    {
+      "quantity": 50,
+      "candidates_per_campaign": 1326,
+      "compile_select_s": 1.12,
+      "selection_phase_median_s": 1.42,
+      "selection_mpspdz_median_s": 1.287,
+      "selection_data_mb": 13.4919,
+      "correct": true
+    },
+    {
+      "quantity": 75,
+      "candidates_per_campaign": 2926,
+      "compile_select_s": 1.44,
+      "selection_phase_median_s": 1.48,
+      "selection_mpspdz_median_s": 1.341,
+      "selection_data_mb": 28.906,
+      "correct": true
+    },
+    {
+      "quantity": 100,
+      "candidates_per_campaign": 5151,
+      "compile_select_s": 2.61,
+      "selection_phase_median_s": 1.57,
+      "selection_mpspdz_median_s": 1.419,
+      "selection_data_mb": 49.7882,
+      "correct": true
+    }
+  ],
+  "tradeoffs": {
+    "capping": {
+      "A": {
+        "uncapped": 155000,
+        "capped": 145000,
+        "reduction": 10000
+      },
+      "B": {
+        "uncapped": 185000,
+        "capped": 185000,
+        "reduction": 0
+      }
+    },
+    "suppression": {
+      "a_count": 9,
+      "a_score_if_released": 19000,
+      "decision_k9": "B",
+      "decision_k9_b_unprofitable": "NO_RECOMMENDATION"
+    }
+  }
+}
