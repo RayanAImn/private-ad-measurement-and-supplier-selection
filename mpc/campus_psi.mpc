@@ -1,0 +1,29 @@
+# Campus Analytics Gateway, Member 2: private intersection-sum with release rule.
+#
+# Compile (from ../MP-SPDZ):  ./compile.py -R 64 ../Campus_Gateway/mpc/campus_psi.mpc
+# Run parties:                Scripts/ring.sh campus_psi
+# Clients:                    see ../Campus_Gateway/clients/gateway_client.py
+#
+# Operator logs contain only status lines. No secret value is revealed or printed.
+
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(program.infile)))
+import campus_lib as gw
+
+program.active = False   # semi-honest replicated ring; matches the client input protocol
+
+gw.accept_clients()
+platform = gw.receive_platform()
+print_ln('Platform input received.')
+retailer = gw.receive_retailer()
+print_ln('Retailer input received.')
+
+measures = gw.campaign_measures(platform, retailer)
+
+# Member 3 handoff: secret spend and eligibility stay secret-shared.
+gw.export_for_member3(measures)
+print_ln('Secret handoff shares written (layout: %s).' % ', '.join(gw.HANDOFF_LAYOUT))
+
+gw.send_marketing_report(measures)
+print_ln('Report sent to marketing client.')
+gw.close_clients()

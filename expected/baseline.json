@@ -1,0 +1,40 @@
+{
+  "marketing": {
+    "A": {
+      "state": "RELEASED",
+      "count": 18,
+      "capped_spend": 145000
+    },
+    "B": {
+      "state": "RELEASED",
+      "count": 23,
+      "capped_spend": 185000
+    }
+  },
+  "procurement": {
+    "state": "RECOMMENDED",
+    "campaign": "A",
+    "quantity": 40,
+    "allocation": {
+      "S1": 25,
+      "S2": 15,
+      "S3": 0
+    },
+    "landed_cost": 81000
+  },
+  "platform": {
+    "state": "COMPLETED"
+  },
+  "coordinator": {
+    "state": "COMPLETED"
+  },
+  "S1": {
+    "quantity": 25
+  },
+  "S2": {
+    "quantity": 15
+  },
+  "S3": {
+    "quantity": 0
+  }
+}

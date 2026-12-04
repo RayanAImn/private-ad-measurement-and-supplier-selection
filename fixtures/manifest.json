@@ -1,0 +1,35 @@
+{
+  "sku": "CAMPUS-01",
+  "run_id": "demo-001",
+  "snapshot": "fixture-v1",
+  "currency": "SAR",
+  "policy": "srs-v1",
+  "campaigns": {
+    "A": {
+      "start": "2026-11-01",
+      "end": "2026-11-07",
+      "quantity": 40,
+      "ad_cost": 20000
+    },
+    "B": {
+      "start": "2026-11-08",
+      "end": "2026-11-14",
+      "quantity": 60,
+      "ad_cost": 25000
+    }
+  },
+  "suppliers": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "output_roles": [
+    "marketing",
+    "procurement",
+    "S1",
+    "S2",
+    "S3",
+    "platform",
+    "coordinator"
+  ]
+}

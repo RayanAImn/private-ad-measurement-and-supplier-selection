@@ -1,0 +1,277 @@
+{
+  "sku": "CAMPUS-01",
+  "run_id": "demo-001",
+  "snapshot": "fixture-v1",
+  "transactions": [
+    {
+      "date": "2026-11-03",
+      "token": 1,
+      "sku": "CAMPUS-01",
+      "amount": 110000
+    },
+    {
+      "date": "2026-11-03",
+      "token": 2,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 3,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 4,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 5,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 6,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 7,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 8,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 9,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 10,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 11,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 12,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 13,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 14,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 15,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 16,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 17,
+      "sku": "CAMPUS-01",
+      "amount": 2500
+    },
+    {
+      "date": "2026-11-03",
+      "token": 18,
+      "sku": "CAMPUS-01",
+      "amount": 5000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 15,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 16,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 17,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 18,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 19,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 20,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 21,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 22,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 23,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 24,
+      "sku": "CAMPUS-01",
+      "amount": 10000
+    },
+    {
+      "date": "2026-11-10",
+      "token": 25,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 26,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 27,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 28,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 29,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 30,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 31,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 32,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 33,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 34,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 35,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 36,
+      "sku": "CAMPUS-01",
+      "amount": 6500
+    },
+    {
+      "date": "2026-11-10",
+      "token": 37,
+      "sku": "CAMPUS-01",
+      "amount": 7000
+    },
+    {
+      "date": "2026-11-03",
+      "token": 2,
+      "sku": "CAMPUS-01",
+      "amount": 500
+    },
+    {
+      "date": "2026-11-04",
+      "token": 2,
+      "sku": "CAMPUS-01",
+      "amount": -500
+    },
+    {
+      "date": "2026-11-04",
+      "token": 310,
+      "sku": "CAMPUS-01",
+      "amount": 800
+    },
+    {
+      "date": "2026-11-03",
+      "token": 200,
+      "sku": "OTHER",
+      "amount": 900
+    }
+  ]
+}

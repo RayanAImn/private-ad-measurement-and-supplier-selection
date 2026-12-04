@@ -1,0 +1,9 @@
+{
+  "sku": "CAMPUS-01",
+  "run_id": "demo-001",
+  "snapshot": "fixture-v1",
+  "supplier": "S2",
+  "price": 2000,
+  "stock": 35,
+  "shipping": 2000
+}

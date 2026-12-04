@@ -15,3 +15,12 @@ Programs/Bytecode/
 Programs/Schedules/
 Persistence/
 logs/
+
+# Local test outputs
+runs/
+
+# macOS zip leftovers
+__MACOSX/
+
+# Teammate zip handoffs
+*.zip
