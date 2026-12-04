@@ -21,7 +21,12 @@ Privacy techniques (course slides): additive/replicated **secret sharing** (deck
 | `mpc/handoff_check.mpc` | Test only: checks the secret shares handed to Member 3 | Member 2 |
 | `clients/gateway_client.py` | Platform, retailer and marketing clients (MP-SPDZ external I/O) | Member 2 |
 | `run_member2_tests.py` | End-to-end MPC tests (baseline, k9, k10, edges) | Member 2 |
-| `docs/` | Member handoff notes | Members 1, 2 |
+| `supplier_prep.py` | Each supplier's local quote validation; public job parameters | Member 3 |
+| `mpc/select_lib.py`, `mpc/campus_select.mpc` | MPC supplier optimization and campaign selection | Member 3 |
+| `clients/select_client.py` | Supplier (S1..S3) and procurement clients | Member 3 |
+| `select_sim.py`, `test_selection.py` | Plaintext mirror of the MPC selection and its tests | Member 3 |
+| `run_member3_tests.py` | End-to-end MPC tests for both phases (6 scenarios) | Member 3 |
+| `docs/` | Member handoff notes | Members 1, 2, 3 |
 | `SRS.pdf`, `term-project-guidelines.pdf` | Requirements spec and course guidelines | |
 
 ## Run
@@ -29,13 +34,14 @@ Privacy techniques (course slides): additive/replicated **secret sharing** (deck
 Plaintext oracle and unit tests (any OS, Python 3.8+, standard library only):
 
     python reference.py
-    python -m unittest -v test_reference test_owner_prep
+    python -m unittest -v test_reference test_owner_prep test_selection
 
 MPC tests need Linux or macOS (on Windows: WSL Ubuntu or Docker) with MP-SPDZ compiled in a folder named `MP-SPDZ` **next to** this repo folder:
 
-    python3 run_member2_tests.py
+    python3 run_member2_tests.py      # measurement only
+    python3 run_member3_tests.py      # measurement + selection (first: Scripts/setup-clients.sh 7)
 
-See [docs/MEMBER2_HANDOFF.md](docs/MEMBER2_HANDOFF.md) for the manual four-terminal run.
+See [docs/MEMBER2_HANDOFF.md](docs/MEMBER2_HANDOFF.md) and [docs/MEMBER3_HANDOFF.md](docs/MEMBER3_HANDOFF.md) for manual runs.
 
 ## Status
 
@@ -43,7 +49,7 @@ See [docs/MEMBER2_HANDOFF.md](docs/MEMBER2_HANDOFF.md) for the manual four-termi
 |---|---|
 | Manifest, fixtures, plaintext oracle | Done (Member 1) |
 | Private intersection-sum + release rule | Done (Member 2); MPC verified on a teammate's machine, not yet on Windows |
-| Supplier optimization + campaign selection in MPC | Not started (Member 3) |
-| Procurement and supplier output clients | Not started |
+| Supplier optimization + campaign selection in MPC | Written (Member 3); logic verified by plaintext mirror, MPC run pending |
+| Procurement and supplier output clients | Written; MPC run pending |
 | Run registry (SQLite), role-based UI | Not started |
 | Evaluation, slides | Not started |

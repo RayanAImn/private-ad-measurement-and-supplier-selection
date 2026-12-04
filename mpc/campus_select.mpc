@@ -1,0 +1,41 @@
+# Member 3: private supplier optimization and campaign selection.
+#
+# Public arguments (from the approved manifest, see supplier_prep.public_params):
+#     quantity_A quantity_B ad_cost_A ad_cost_B      (ad costs in halalas)
+#
+# Compile (from ../MP-SPDZ):  ./compile.py -R 64 ../<repo>/mpc/campus_select.mpc 40 60 20000 25000
+# Run parties:                Scripts/ring.sh campus_select-40-60-20000-25000
+# Clients:                    see ../<repo>/clients/select_client.py
+#
+# Run after campus_psi with the same three operators: it reads campus_psi's secret
+# handoff (spend and release flag per campaign) from Persistence/Transactions-P<i>.data.
+# Operator logs contain only status lines. No secret value is revealed or printed.
+
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(program.infile)))
+import select_lib as sel
+
+program.active = False   # semi-honest replicated ring, same as campus_psi
+assert getattr(program, 'bit_length', 64) >= sel.REQUIRED_BIT_LENGTH, 'compile with -R 64'
+
+args = [int(x) for x in program.args[1:5]]
+assert len(args) == 4, 'pass: quantity_A quantity_B ad_cost_A ad_cost_B'
+quantities = {"A": args[0], "B": args[1]}
+ad_costs = {"A": args[2], "B": args[3]}
+for c in ("A", "B"):
+    assert 1 <= quantities[c] <= sel.MAX_QUANTITY, 'quantity out of range'
+    assert 0 <= ad_costs[c] <= 10000000, 'ad cost out of range'
+
+sel.accept_clients()
+quotes = sel.receive_quotes()
+print_ln('Supplier quotes received.')
+
+measures = sel.read_measures()
+print_ln('Campaign measurement shares loaded.')
+
+plans = {c: sel.best_plan(quotes, quantities[c]) for c in ("A", "B")}
+decision = sel.choose_campaign(measures, plans, quantities, ad_costs)
+
+sel.send_outputs(decision)
+print_ln('Outputs sent to procurement and suppliers.')
+sel.close_clients()
