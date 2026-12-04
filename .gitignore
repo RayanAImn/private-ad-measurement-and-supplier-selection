@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# MP-SPDZ build and runtime artifacts
+Player-Data/
+Programs/Bytecode/
+Programs/Schedules/
+Persistence/
+logs/
