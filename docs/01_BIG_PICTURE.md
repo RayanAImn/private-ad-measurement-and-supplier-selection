@@ -93,6 +93,31 @@ Two details are important:
 This is the example from the SRS (page 9), and the files in `fixtures/` contain it.
 Seeing the numbers once makes the rest of the code much easier to follow.
 
+**How we judge whether a campaign was good (read this first).**
+A campaign is judged by one simple question: **did the people who saw the ad go on to buy
+the product?** Phase 1 answers it for each campaign by matching the platform's list of people
+who saw the ad with the retailer's list of people who bought, and gives two numbers:
+
+- **Count:** how many people both saw the ad *and* bought (the "matched buyers").
+- **Capped spend:** how much those matched buyers spent in total (the revenue the ad brought).
+
+People who bought without seeing the ad, or saw the ad without buying, are ignored.
+
+But more buyers does not automatically mean a better campaign. Phase 2 turns the revenue
+into **profit** by subtracting what the campaign costs:
+
+```
+score (profit) = capped spend of matched buyers  -  ad cost  -  cost of buying the stock
+```
+
+The campaign with the higher positive score is the better one. In this example B brings
+**more** buyers (23 vs 18) and more revenue, but A **wins** because it is cheaper to run and
+to supply.
+
+(Limitation: this gives the ad credit for every purchase by someone who saw it, even if that
+person would have bought anyway. Measuring the true effect would need a control group of
+people who did not see the ad. The SRS, and this project, use the simpler measure.)
+
 **Phase 1, campaign A (1 to 7 Nov):**
 - The platform says **tokens** (code numbers, each one standing for one real person so no
   names appear; the platform and the retailer use the same token for the same person, which
