@@ -10,6 +10,8 @@ A retailer picks which of two ad campaigns to repeat, using:
 
 Privacy techniques (course slides): additive/replicated **secret sharing** (deck 03), 3-party semi-honest **MPC** (deck 05), and a **PSI** variant (deck 07). Backend: Python + MP-SPDZ v0.4.0 (`replicated-ring-party.x`, 64-bit ring).
 
+**New to the code? Start with the [code guide](docs/README.md).** It explains every part in plain language, in reading order, and ends with a presentation guide.
+
 ## Layout
 
 | Path | Purpose | Author |
@@ -31,7 +33,7 @@ Privacy techniques (course slides): additive/replicated **secret sharing** (deck
 | `webapp.py`, `web/index.html`, `demo_presets.py` | Role-based demo page and its four scenarios | |
 | `test_gateway.py` | Registry, gateway and web API tests | |
 | `evaluate_project.py`, `evaluation/` | Evaluation script and its results ([REPORT.md](evaluation/REPORT.md)) | |
-| `docs/` | Member handoff notes; [GATEWAY_AND_DEMO.md](docs/GATEWAY_AND_DEMO.md) | |
+| `docs/` | [Code guide](docs/README.md): how the code works, page by page, plus the presentation guide | |
 | `SRS.pdf`, `term-project-guidelines.pdf` | Requirements spec and course guidelines | |
 
 ## Run
@@ -46,9 +48,7 @@ MPC tests need MP-SPDZ. Easiest on any OS: Docker, see [docker/README.md](docker
     python3 run_member2_tests.py      # measurement only
     python3 run_member3_tests.py      # measurement + selection (first: Scripts/setup-clients.sh 7)
 
-See [docs/MEMBER2_HANDOFF.md](docs/MEMBER2_HANDOFF.md) and [docs/MEMBER3_HANDOFF.md](docs/MEMBER3_HANDOFF.md) for manual runs.
-
-**Demo page:** see [docs/GATEWAY_AND_DEMO.md](docs/GATEWAY_AND_DEMO.md) (one `docker run`, then open http://localhost:8000).
+**Demo page:** see [docker/README.md](docker/README.md) and [docs/06_GATEWAY_REGISTRY_DEMO.md](docs/06_GATEWAY_REGISTRY_DEMO.md) (one `docker run`, then open http://localhost:8000).
 
 ## Status
 
