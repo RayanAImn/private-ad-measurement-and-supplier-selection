@@ -94,10 +94,10 @@ This is the example from the SRS (page 9), and the files in `fixtures/` contain 
 Seeing the numbers once makes the rest of the code much easier to follow.
 
 **Phase 1, campaign A (1 to 7 Nov):**
-- The platform says tokens 1 to 18 and 200 saw ad A (a **token** is a code number that stands
-  for one real person, so no names appear; the platform and the retailer use the same token
-  for the same person, which is how "saw the ad" is matched with "bought". Token 1 is listed
-  twice, so it counts once).
+- The platform says **tokens** (code numbers, each one standing for one real person so no
+  names appear; the platform and the retailer use the same token for the same person, which
+  is how "saw the ad" is matched with "bought") 1 to 18 and 200 saw ad A. Token 1 is listed
+  twice, so it counts once.
 - The retailer's purchases in that week: token 1 spent SAR 1,100, tokens 2 to 17 spent SAR 25
   each, token 18 spent SAR 50, and token 310 bought but never saw the ad (it isn't in the
   platform's list, so it doesn't count). Token 200 saw the ad, but its purchase was a different
