@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private Ad Measurement and Supplier Selection</title>
+<style>
+  :root {
+    --ink: #17212b; --muted: #5b6875; --line: #dfe4e8; --bg: #f5f7f8; --card: #ffffff;
+    --accent: #0f6b5c; --accent-soft: #e6f2ef; --warn: #9a5b00; --warn-soft: #fdf3e2;
+    --bad: #a3322a; --bad-soft: #fbeceb; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--ink); color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .2px; }
+  header p { margin: 2px 0 0; color: #b9c4cd; font-size: 13px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 28px 40px; display: grid; gap: 18px;
+         grid-template-columns: 300px 1fr; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 0 0 10px; }
+  .roles button, .presets button { display: block; width: 100%; text-align: left; border: 1px solid var(--line);
+         background: #fff; border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; font: inherit; cursor: pointer; color: var(--ink); }
+  .roles button small { display: block; color: var(--muted); font-size: 12px; }
+  .roles button.on { border-color: var(--accent); background: var(--accent-soft); }
+  .presets button:disabled { opacity: .5; cursor: default; }
+  .presets button b { display: block; font-weight: 600; }
+  .presets button span { font-size: 12px; color: var(--muted); }
+  .side { display: grid; gap: 18px; align-content: start; }
+  .content { display: grid; gap: 18px; align-content: start; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  tr.pick { cursor: pointer; }
+  tr.pick:hover td { background: #fafbfc; }
+  tr.sel td { background: var(--accent-soft); }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .s-COMPLETED { background: var(--accent-soft); color: var(--accent); }
+  .s-RUNNING, .s-APPROVED, .s-DRAFT { background: var(--warn-soft); color: var(--warn); }
+  .s-FAILED { background: var(--bad-soft); color: var(--bad); }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .view-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .view-head h3 { margin: 0; font-size: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .tile .label, .banner .label { font-size: 12px; color: var(--muted); }
+  .banner .sub { font-size: 13px; color: var(--muted); }
+  .tile .value { font-size: 22px; font-weight: 650; margin-top: 2px; }
+  .tile .sub { font-size: 13px; color: var(--muted); }
+  .tile.suppressed { background: var(--warn-soft); border-color: #f0dcb8; }
+  .banner { border-radius: 8px; padding: 12px 14px; background: var(--accent-soft); }
+  .banner.none { background: var(--warn-soft); }
+  .hidden-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+  .empty { color: var(--muted); padding: 18px 0; }
+  .err { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 6px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Private Ad Measurement and Supplier Selection</h1>
+  <p>COE 426 proof of concept. Three-party MPC (MP-SPDZ, semi-honest replicated secret sharing). Fictional data only.</p>
+</header>
+<main>
+  <div class="side">
+    <section class="card">
+      <h2>View as</h2>
+      <div class="roles" id="roles"></div>
+    </section>
+    <section class="card">
+      <h2>Request a run</h2>
+      <div class="presets" id="presets"></div>
+      <div class="err" id="runError"></div>
+    </section>
+  </div>
+  <div class="content">
+    <section class="card">
+      <h2>Runs (public status)</h2>
+      <table>
+        <thead><tr><th>Run</th><th>State</th><th>Attempts</th><th>Time</th><th>Note</th></tr></thead>
+        <tbody id="runs"><tr><td colspan="5" class="empty">No runs yet. Request one on the left.</td></tr></tbody>
+      </table>
+    </section>
+    <section class="card" id="viewCard">
+      <div class="view-head"><h3 id="viewTitle">Select a run</h3><span class="mono" id="viewRun"></span></div>
+      <div id="view"><p class="empty">Pick a completed run in the table to see what this role receives.</p></div>
+    </section>
+    <section class="card">
+      <h2>Kept private from this role</h2>
+      <ul class="hidden-list" id="hidden"></ul>
+    </section>
+  </div>
+</main>
+<script>
+const ROLES = [
+  {id: "marketing", name: "Retailer marketing", hint: "Campaign reports",
+   hidden: ["Which buyers matched (identities)", "The platform's audience lists", "Each buyer's spend", "Supplier quotes and the procurement plan"]},
+  {id: "procurement", name: "Decision owner", hint: "Recommendation and winning plan",
+   hidden: ["The losing campaign's plan and cost", "Each supplier's price, stock and shipping fee", "Which buyers matched and their spend"]},
+  {id: "S1", name: "Supplier S1", hint: "Own award only", hidden: supplierHidden()},
+  {id: "S2", name: "Supplier S2", hint: "Own award only", hidden: supplierHidden()},
+  {id: "S3", name: "Supplier S3", hint: "Own award only", hidden: supplierHidden()},
+  {id: "platform", name: "Ad platform", hint: "Run status only",
+   hidden: ["Who bought the product and how much", "Which of its users matched", "Campaign reports and procurement results"]},
+  {id: "coordinator", name: "Run coordinator", hint: "Run status only",
+   hidden: ["Campaign reports", "The recommendation and supplier awards", "All private inputs"]},
+];
+function supplierHidden() {
+  return ["Other suppliers' quotes and awards", "Which supplier won and the total cost", "Retailer and marketing reports"];
+}
+let role = "procurement", selectedRun = null, runs = [], active = null, refused = null;
+
+const sar = h => "SAR " + (h / 100).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+function renderRoles() {
+  const box = document.getElementById("roles"); box.innerHTML = "";
+  for (const r of ROLES) {
+    const b = el("button", r.id === role ? "on" : ""); b.append(r.name, el("small", "", r.hint));
+    b.onclick = () => { role = r.id; renderRoles(); loadView(); };
+    box.append(b);
+  }
+  const hid = document.getElementById("hidden"); hid.innerHTML = "";
+  for (const h of ROLES.find(r => r.id === role).hidden) hid.append(el("li", "", h));
+}
+
+async function loadPresets() {
+  const {presets} = await (await fetch("/api/presets")).json();
+  const box = document.getElementById("presets"); box.innerHTML = "";
+  for (const p of presets) {
+    const b = el("button"); b.dataset.preset = p.name;
+    b.append(el("b", "", p.description), el("span", "mono", p.run_id));
+    b.onclick = () => requestRun(p.name, p.run_id);
+    box.append(b);
+  }
+}
+
+async function requestRun(preset, runId) {
+  document.getElementById("runError").textContent = "";
+  const res = await fetch("/api/run", {method: "POST", headers: {"Content-Type": "application/json"},
+                                       body: JSON.stringify({preset})});
+  const body = await res.json();
+  if (!res.ok) { document.getElementById("runError").textContent = "Refused: " + body.error; return; }
+  selectedRun = runId; refresh();
+}
+
+const NOTES = {
+  RUN_IN_PROGRESS: "Another run is in progress", MPC_FAILED: "A compute party or client failed",
+  TIMEOUT: "Timed out", MPC_BACKEND_MISSING: "MP-SPDZ not found", INPUT_REJECTED: "An input was rejected",
+  INVALID_CONFIGURATION: "Invalid job settings", INTERNAL_ERROR: "Internal error", COMPILE_FAILED: "MPC compile failed",
+  RELABELED_SCOPE: "same job already approved under another run id",
+  MODIFIED_SCOPE: "this run id was approved with different settings",
+};
+
+async function refresh() {
+  const data = await (await fetch("/api/runs")).json();
+  runs = data.runs; active = data.active; refused = data.refused;
+  for (const b of document.querySelectorAll(".presets button")) b.disabled = !!active;
+  if (data.refused) document.getElementById("runError").textContent =
+      "Refused " + data.refused.run_id + ": " + (NOTES[data.refused.error] || data.refused.error);
+  const body = document.getElementById("runs"); body.innerHTML = "";
+  if (!runs.length && !active) body.append(rowEmpty());
+  const shown = runs.slice();
+  if (active && !runs.find(r => r.run_id === active)) shown.push({run_id: active, state: "RUNNING", attempts: 0});
+  for (const r of shown) {
+    const tr = el("tr", "pick" + (r.run_id === selectedRun ? " sel" : ""));
+    const state = el("span", "pill s-" + r.state, r.state);
+    const t = r.timings ? r.timings.total_s.toFixed(1) + " s" : "";
+    const note = r.error_code ? (NOTES[r.error_code] || r.error_code) : (r.state === "COMPLETED" ? "Results committed" : "");
+    tr.append(el("td", "mono", r.run_id), cell(state), el("td", "", r.attempts), el("td", "", t), el("td", "", note));
+    tr.onclick = () => { selectedRun = r.run_id; refresh(); };
+    body.append(tr);
+  }
+  loadView();
+  if (active) setTimeout(refresh, 1500);
+}
+function rowEmpty() { const tr = el("tr"); const td = el("td", "empty", "No runs yet. Request one on the left."); td.colSpan = 5; tr.append(td); return tr; }
+function cell(child) { const td = el("td"); td.append(child); return td; }
+
+async function loadView() {
+  const roleInfo = ROLES.find(r => r.id === role);
+  document.getElementById("viewTitle").textContent = roleInfo.name;
+  document.getElementById("viewRun").textContent = selectedRun || "";
+  const box = document.getElementById("view");
+  if (!selectedRun) { box.innerHTML = '<p class="empty">Pick a completed run in the table to see what this role receives.</p>'; return; }
+  const run = runs.find(r => r.run_id === selectedRun);
+  if (!run && refused && refused.run_id === selectedRun && !active) {
+    box.innerHTML = ""; box.append(el("p", "err", "This request was refused by the run registry: " +
+                                       (NOTES[refused.error] || refused.error) + "."));
+    return;
+  }
+  if (!run || run.state !== "COMPLETED") {
+    box.innerHTML = ""; box.append(el("p", "empty", run && run.state === "FAILED"
+      ? "This run failed. No business result was released." : "Computing inside MPC. Results appear when the run completes."));
+    return;
+  }
+  const res = await fetch(`/api/view?run=${encodeURIComponent(selectedRun)}&role=${encodeURIComponent(role)}`);
+  const body = await res.json();
+  box.innerHTML = "";
+  if (!res.ok) { box.append(el("p", "err", "Not available: " + body.error)); return; }
+  box.append(render(role, body.view));
+}
+
+function render(r, v) {
+  const wrap = el("div");
+  if (r === "marketing") {
+    const g = el("div", "grid2");
+    for (const c of ["A", "B"]) {
+      const rep = v[c], t = el("div", "tile" + (rep.state === "SUPPRESSED" ? " suppressed" : ""));
+      t.append(el("div", "label", "Campaign " + c));
+      if (rep.state === "RELEASED") {
+        t.append(el("div", "value", sar(rep.capped_spend)), el("div", "sub", "Capped matched revenue (each buyer capped at SAR 1,000)"),
+                 el("div", "sub", rep.count + " matched buyers"));
+      } else {
+        t.append(el("div", "value", "Suppressed"), el("div", "sub", "Fewer than 10 matched buyers. No count or revenue is released."));
+      }
+      g.append(t);
+    }
+    wrap.append(g, el("p", "note", "A buyer may match both campaigns, so the two counts must not be added."));
+  } else if (r === "procurement") {
+    if (v.state === "RECOMMENDED") {
+      const b = el("div", "banner");
+      b.append(el("div", "label", "Recommendation for human review"), el("div", "value", "Repeat campaign " + v.campaign),
+               el("div", "sub", "Order " + v.quantity + " units, landed cost " + sar(v.landed_cost)));
+      b.querySelector(".value").style.cssText = "font-size:22px;font-weight:650";
+      const t = el("table"); t.innerHTML = "<thead><tr><th>Supplier</th><th>Units</th></tr></thead>";
+      const tb = el("tbody");
+      for (const s of ["S1", "S2", "S3"]) { const tr = el("tr"); tr.append(el("td", "", s), el("td", "", v.allocation[s])); tb.append(tr); }
+      t.append(tb); t.style.marginTop = "12px";
+      wrap.append(b, t, el("p", "note", "No purchase is placed by the system. The decision owner decides outside the application."));
+    } else {
+      const b = el("div", "banner none");
+      b.append(el("div", "value", "No recommendation"), el("div", "sub", "No campaign was released, feasible and positive. No plan details are shown."));
+      b.querySelector(".value").style.cssText = "font-size:20px;font-weight:650";
+      wrap.append(b);
+    }
+  } else if (r.startsWith("S")) {
+    const t = el("div", "tile");
+    t.append(el("div", "label", "Your award"), el("div", "value", v.quantity + " units"),
+             el("div", "sub", v.quantity ? "Ship to the retailer as agreed." : "No award in this run (or no recommendation)."));
+    wrap.append(t);
+  } else {
+    const t = el("div", "tile");
+    t.append(el("div", "label", "Run status"), el("div", "value", v.state), el("div", "sub", "This role receives status only."));
+    wrap.append(t);
+  }
+  return wrap;
+}
+
+renderRoles(); loadPresets().then(refresh);
+</script>
+</body>
+</html>

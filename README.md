@@ -27,7 +27,10 @@ Privacy techniques (course slides): additive/replicated **secret sharing** (deck
 | `select_sim.py`, `test_selection.py` | Plaintext mirror of the MPC selection and its tests | Member 3 |
 | `run_member3_tests.py` | End-to-end MPC tests for both phases (7 scenarios) | Member 3 |
 | `docker/` | MP-SPDZ v0.4.0 image and run instructions | |
-| `docs/` | Member handoff notes | Members 1, 2, 3 |
+| `registry.py`, `gateway.py`, `pipeline.py` | SQLite run registry and the orchestrator that runs both MPC phases once per job | |
+| `webapp.py`, `web/index.html`, `demo_presets.py` | Role-based demo page and its four scenarios | |
+| `test_gateway.py` | Registry, gateway and web API tests | |
+| `docs/` | Member handoff notes; [GATEWAY_AND_DEMO.md](docs/GATEWAY_AND_DEMO.md) | |
 | `SRS.pdf`, `term-project-guidelines.pdf` | Requirements spec and course guidelines | |
 
 ## Run
@@ -35,7 +38,7 @@ Privacy techniques (course slides): additive/replicated **secret sharing** (deck
 Plaintext oracle and unit tests (any OS, Python 3.8+, standard library only):
 
     python reference.py
-    python -m unittest -v test_reference test_owner_prep test_selection
+    python -m unittest -v test_reference test_owner_prep test_selection test_gateway
 
 MPC tests need MP-SPDZ. Easiest on any OS: Docker, see [docker/README.md](docker/README.md). Otherwise Linux or macOS with MP-SPDZ in a folder named `MP-SPDZ` **next to** this repo folder:
 
@@ -43,6 +46,8 @@ MPC tests need MP-SPDZ. Easiest on any OS: Docker, see [docker/README.md](docker
     python3 run_member3_tests.py      # measurement + selection (first: Scripts/setup-clients.sh 7)
 
 See [docs/MEMBER2_HANDOFF.md](docs/MEMBER2_HANDOFF.md) and [docs/MEMBER3_HANDOFF.md](docs/MEMBER3_HANDOFF.md) for manual runs.
+
+**Demo page:** see [docs/GATEWAY_AND_DEMO.md](docs/GATEWAY_AND_DEMO.md) (one `docker run`, then open http://localhost:8000).
 
 ## Status
 
@@ -53,5 +58,5 @@ See [docs/MEMBER2_HANDOFF.md](docs/MEMBER2_HANDOFF.md) and [docs/MEMBER3_HANDOFF
 | Supplier optimization + campaign selection in MPC | Done (Member 3); 7 MPC scenarios pass, worst case 1.8 s |
 | Procurement and supplier output clients | Done |
 | MP-SPDZ Docker environment | Done (`docker/`) |
-| Run registry (SQLite), role-based UI | Not started |
+| Run registry (SQLite), gateway, role-based demo page | Done; 4 demo scenarios run through real MPC |
 | Evaluation, slides | Not started |

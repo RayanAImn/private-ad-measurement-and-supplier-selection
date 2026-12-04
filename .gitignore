@@ -24,3 +24,6 @@ __MACOSX/
 
 # Teammate zip handoffs
 *.zip
+
+# Local demo store (registry, role results)
+store/

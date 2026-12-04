@@ -15,6 +15,10 @@ Run the tests (PowerShell or cmd, from the repo root):
 
 From Git Bash, prefix the command with `MSYS_NO_PATHCONV=1` so the mount path is not rewritten.
 
+Start the role-based demo page (then open http://localhost:8000):
+
+    docker run --rm -d --name coe426-demo -p 127.0.0.1:8000:8000 -v "${PWD}:/work/project" coe426-mpspdz python3 webapp.py --host 0.0.0.0
+
 Open a shell in the container for manual runs:
 
     docker run --rm -it -v "${PWD}:/work/project" coe426-mpspdz bash
