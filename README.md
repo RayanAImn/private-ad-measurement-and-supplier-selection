@@ -1,4 +1,4 @@
-# Campus Analytics Gateway
+# Private Ad Measurement and Supplier Selection
 
 COE 426 (Data Privacy) term project: private campaign measurement and supplier selection.
 
@@ -12,7 +12,7 @@ Backend plan: Python (manifest, data prep, roles, CLI) + MP-SPDZ (semi-honest 3-
 
 ## Documents
 
-- [Campus_Analytics_Gateway_SRS.pdf](Campus_Analytics_Gateway_SRS.pdf): requirements spec (v1.0)
+- [SRS.pdf](SRS.pdf): requirements spec (v1.0)
 - [term-project-guidelines.pdf](term-project-guidelines.pdf): course guidelines and rubric
 
 ## Status
