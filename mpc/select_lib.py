@@ -66,21 +66,21 @@ def read_measures(position=0):
             "B": {"spend": spend_b, "eligible": eligible_b}}
 
 
+def _public_vector(values):
+    """Public integers as a sint vector register (constants, no memory)."""
+    return sint.concat([sint(v) for v in values])
+
+
 def _supplier_tables(quote, values):
-    """For one supplier and public quantities `values`, return two secret arrays:
+    """For one supplier and public quantities `values`, return two secret vectors:
     cap[k]  = 1 if values[k] <= stock, else 0
     cost[k] = price * values[k] + shipping * (values[k] > 0)
     """
     price, stock, shipping = quote
-    n = len(values)
-    public = sint.Array(n)
-    cost = sint.Array(n)
-    for k, v in enumerate(values):
-        public[k] = v
-        # Secret times public is a local operation; shipping is added only when the supplier is used.
-        cost[k] = price * v + (shipping if v > 0 else 0)
-    cap = sint.Array(n)
-    cap.assign_vector(stock.expand_to_vector(n) >= public.get_vector())
+    # Secret times public is a local operation; shipping is added only when the supplier is used.
+    # sint(...) because price * 0 + 0 simplifies to the Python integer 0 at compile time.
+    cost = sint.concat([sint(price * v + (shipping if v > 0 else 0)) for v in values])
+    cap = stock.expand_to_vector(len(values)) >= _public_vector(values)
     return cap, cost
 
 
@@ -99,45 +99,44 @@ def best_plan(quotes, quantity):
     total = width * (width + 1) // 2
     assert total < 2 ** INDEX_BITS
 
+    # Registers only, no secret memory: MP-SPDZ may reorder memory instructions
+    # on long vectors ("Order of memory instructions not preserved"), which gave
+    # wrong results in an earlier Array-based version of this function.
     forward = list(range(width))
     cap1, cost1 = _supplier_tables(quotes[0], forward)
     cap2, cost2 = _supplier_tables(quotes[1], forward)
     # S3's tables are stored in reverse: index j describes x3 = quantity - j.
     cap3r, cost3r = _supplier_tables(quotes[2], [quantity - j for j in forward])
-    position = sint.Array(width)
-    for k in forward:
-        position[k] = k
+    position = _public_vector(forward)
 
-    key, cost, x1, x2 = (sint.Array(total) for _ in range(4))
+    blocks = {"key": [], "cost": [], "x1": [], "x2": []}
     offset = 0
     for a in forward:                       # block for x1 = a
         m = width - a                       # x2 = 0 .. quantity - a, x3 = quantity - a - x2
         feasible = cap1[a].expand_to_vector(m) * cap2.get_vector(0, m) * cap3r.get_vector(a, m)
         plan_cost = cost1[a].expand_to_vector(m) + cost2.get_vector(0, m) + cost3r.get_vector(a, m)
         masked = plan_cost + (1 - feasible) * INFEASIBLE
-        index = position.get_vector(0, m) + offset
-        key.assign_vector(masked * 2 ** INDEX_BITS + index, base=offset)
-        cost.assign_vector(masked, base=offset)
-        x1.assign_vector(sint(a, size=m), base=offset)
-        x2.assign_vector(position.get_vector(0, m), base=offset)
+        blocks["key"].append(masked * 2 ** INDEX_BITS + (position.get_vector(0, m) + offset))
+        blocks["cost"].append(masked)
+        blocks["x1"].append(sint(a, size=m))
+        blocks["x2"].append(position.get_vector(0, m))
         offset += m
     assert offset == total
+    vec = {name: sint.concat(parts) for name, parts in blocks.items()}
 
     # Halving reduction: keep the smaller key of positions i and i + half.
     # Keys are distinct, so the minimum is unique: lowest cost, then first split.
     n = total
     while n > 1:
         half = n // 2
-        take_right = key.get_vector(half, half) < key.get_vector(0, half)
-        for arr in (key, cost, x1, x2):
-            left, right = arr.get_vector(0, half), arr.get_vector(half, half)
-            arr.assign_vector(take_right.if_else(right, left), base=0)
-        if n % 2:
-            for arr in (key, cost, x1, x2):
-                arr[half] = arr[2 * half]
-        n = half + n % 2
+        take_right = vec["key"].get_vector(half, half) < vec["key"].get_vector(0, half)
+        nxt = {}
+        for name, v in vec.items():
+            kept = take_right.if_else(v.get_vector(half, half), v.get_vector(0, half))
+            nxt[name] = sint.concat([kept, v[2 * half]]) if n % 2 else kept
+        vec, n = nxt, half + n % 2
 
-    best_cost, best_x1, best_x2 = cost[0], x1[0], x2[0]
+    best_cost, best_x1, best_x2 = vec["cost"], vec["x1"], vec["x2"]
     return {"cost": best_cost, "x1": best_x1, "x2": best_x2,
             "x3": quantity - best_x1 - best_x2, "feasible": best_cost < INFEASIBLE}
 

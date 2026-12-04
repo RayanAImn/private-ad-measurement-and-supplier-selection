@@ -15,7 +15,7 @@ Runs after Member 2's `campus_psi` on the same three operators (MP-SPDZ, `replic
 | `clients/select_client.py` | Clients S1 (C3), S2 (C4), S3 (C5), procurement (C6). |
 | `select_sim.py` | Plaintext mirror of `select_lib.py`, step by step, for tests only. |
 | `test_selection.py` | 13 tests: mirror vs `reference.py` (SRS case, ties, zero stock, k9, no positive score, one feasible campaign, 400 random plans, 150 random full decisions) and supplier input validation. |
-| `run_member3_tests.py` | End-to-end runner: Member 2 phase, then the selection phase, for 6 scenarios. |
+| `run_member3_tests.py` | End-to-end runner: Member 2 phase, then the selection phase, for 7 scenarios. |
 
 ## How the computation works
 
@@ -47,11 +47,27 @@ and from the repo, one terminal each:
 
 ## Verified vs pending
 
+MPC results from `run_member3_tests.py` in Docker (MP-SPDZ v0.4.0, Windows 11 laptop, 2026-12-04). Every scenario first runs Member 2's `campus_psi` (all its checks passed too).
+
+| Scenario | Expected (reference.py) | MPC result | Selection phase |
+|---|---|---|---|
+| baseline | A, 40 units, 25/15/0, SAR 810; awards 25, 15, 0 | same | 1.6 s |
+| k9 | A suppressed; B, 60 units, 25/35/0, SAR 1,210 | same | 1.4 s |
+| zero_stock | NO_RECOMMENDATION; awards 0, 0, 0 | same | 1.7 s |
+| tie (equal scores) | A | same | 1.4 s |
+| no_positive (scores 0 and -1) | NO_RECOMMENDATION | same | 1.5 s |
+| one_feasible (45 units in stock) | A, 20/20/0, SAR 820 | same | 1.9 s |
+| max_quantity (100 units, 5,151 splits per campaign) | B, 100 units, 50/50/0, SAR 610 | same | 1.8 s |
+
+In every scenario: all operators and clients exit 0, each supplier receives only its own award, and the operator logs contain no spend or plan cost. A full scenario (both phases, compile included) takes about 6 to 8 s, well under the SRS target of 120 s.
+
 | Item | Status |
 |---|---|
-| Algorithm logic (plaintext mirror vs independent oracle, 31 unit tests in total) | passed on Windows, 2026-12-04 |
-| `campus_select` compiled and run in MP-SPDZ, `run_member3_tests.py` | **pending**: MP-SPDZ not yet installed on this machine |
-| Timing (SRS target: full run in 120 s or less) | pending |
+| Algorithm logic (plaintext mirror vs independent oracle, 13 unit tests) | passed |
+| `campus_select` in MP-SPDZ, 7 end-to-end scenarios | passed |
+| Five-run median and slowest timing for the evaluation slide | pending |
 | Malicious security, range checks inside MPC | out of scope (semi-honest, as for Member 2) |
+
+Lesson learned: a first version stored the candidates in `sint.Array` memory. MP-SPDZ warned "Order of memory instructions not preserved due to long vector" and returned a wrong split (16, 0, 24) with cost 0. The current version keeps all vectors in registers (`get_vector` slices and `sint.concat`), as Member 2 did, and is correct. The remaining generic warning comes from MP-SPDZ's own `read_from_file` / `reveal_to_clients`.
 
 Leakage by design: procurement learns the winning plan and its cost; a supplier learns its own award, and with its own quote may infer something about competitors. Losing plans and quotes are not released.

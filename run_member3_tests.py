@@ -53,6 +53,9 @@ SCENARIOS = {
     "tie": ("Equal positive scores: A wins", m2.scenario_baseline, set_ad_costs(25000, 25000)),
     "no_positive": ("Scores 0 and -1: NO_RECOMMENDATION", m2.scenario_baseline, set_ad_costs(64000, 64001)),
     "one_feasible": ("45 units in stock: only A (40) is feasible", m2.scenario_baseline, set_stock(20, 20, 5)),
+    "max_quantity": ("Worst case: 100 units per campaign, 5,151 splits each", m2.scenario_baseline,
+                     lambda m, q: [m["campaigns"][c].update(quantity=100, ad_cost=0) for c in ("A", "B")]
+                     + [quote.update(stock=50, price=500 + 100 * i) for i, quote in enumerate(q)]),
 }
 
 
