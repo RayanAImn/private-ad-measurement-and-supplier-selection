@@ -89,6 +89,20 @@ For each campaign:
 19 rows, everyone would learn the audience had 19 people. With padding, every run sends
 exactly 64 and 128 rows per campaign, whatever the real numbers are.
 
+**Why 64 and 128 exactly?** They are fixed, public maximums that everyone agrees on before
+the run (Member 1's `reference.py` uses the same limits). They must be fixed for padding to
+work. They are small because Phase 1 compares every platform row with every retailer row, so
+its cost grows with the two sizes **multiplied**: 64 x 128 = 8,192 secret comparisons per
+campaign, about 1.5 s and 51 MB for both campaigns. Ten times bigger lists would mean 100
+times more work.
+
+**What if there are more than 64 people (or 128 buyers)?** The run is **refused before
+anything is computed**: preparation stops with an error, the pipeline reports
+`INPUT_REJECTED`, the run is marked FAILED, and nobody receives a result. Extra people are
+never silently dropped, because that would give a wrong answer. A real system with large
+audiences would raise the limits and use a more efficient PSI method (for example hashing
+into buckets or secure sorting) instead of comparing every pair.
+
 **Why the cap here and not in MPC?** The retailer is allowed to see its own customers'
 spending, so capping locally reveals nothing new and keeps the MPC program simpler and
 cheaper.
