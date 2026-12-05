@@ -81,6 +81,12 @@ hashing would show the servers which entries matched. At our size it takes about
 **Q: Why pad to 64 and 128 rows?**
 So the number of values sent doesn't reveal how many people saw the ad or bought.
 
+**Q: What if a campaign has more than 64 people? Why not send several buckets of 64?**
+Today the run is refused before computing. Sending as many buckets as needed would leak a
+range (3 buckets means 129 to 192 people). The number and size of what is sent must depend
+only on a public maximum, so a real system would agree on a bigger fixed maximum and use a
+hashing-based PSI protocol for speed. See page 4.
+
 **Q: Why the threshold of 10 buyers?**
 A tiny count, like 1 or 2 buyers, could identify individuals. The rule is applied inside MPC,
 so even the servers don't learn whether a campaign was suppressed.

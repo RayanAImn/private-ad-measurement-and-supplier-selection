@@ -13,6 +13,31 @@ Files (by Member 2):
 | `clients/gateway_client.py` | The platform, retailer and marketing clients |
 | `mpc/handoff_check.mpc` | Test only: checks the secret values passed to phase 2 |
 
+## Where the privacy algorithms are
+
+The privacy algorithms aren't written out in our code. They run inside the **MP-SPDZ**
+library. When our code does something that looks ordinary on a value of type `sint` (secret
+integer), MP-SPDZ runs a cryptographic protocol underneath:
+
+| What our code writes | What it looks like | What actually runs (privacy algorithm) |
+|---|---|---|
+| `sint.receive_from_client(...)` | Read the platform's list | **Secret sharing** (deck 03): each number is split into 3 random shares held by the 3 servers, so no server sees the real value |
+| `r_tok_v == p_tok[i]` | Compare two tokens | **Secure comparison protocol** (MPC, deck 05): the servers exchange messages and get a *secret* 0 or 1, and nobody learns whether the tokens matched |
+| `eq * p_act[i]` | Multiply | **Secure multiplication** on shares (MPC, deck 05) |
+| `count >= 10` | Check the threshold | Secure comparison again: even the servers don't know whether the campaign was suppressed |
+| `sint.reveal_to_clients([MARKETING], ...)` | Send the result | Each server sends its shares only to marketing, and only marketing can add them together |
+
+Together these make up a **private set intersection (PSI) variant called private
+intersection-sum** (deck 07). It finds the overlap between two private lists but reveals only
+the overlap's size and the total spend, never who is in it.
+
+Supporting privacy rules (not cryptography): the **10-buyer release threshold** (similar in
+spirit to k-anonymity), the **spend cap**, and **padding** to a fixed size.
+
+To see the difference, compare `reference.py` with `mpc/campus_lib.py`. They compute the same
+answer, but `reference.py` sees every token and purchase in plain Python, while
+`campus_lib.py` works only on secret shares.
+
 ## The main program: `mpc/campus_psi.mpc`
 
 It is short. Reading it top to bottom gives the whole of phase 1:
@@ -171,6 +196,43 @@ receive no output (requirement: data owners get nothing back).
 Checks that the secret handoff contains the right values **without revealing them**. It is
 compiled with the expected values (from the oracle), reads the 4 shares, compares inside MPC
 and reveals only one bit: 1 if all four are equal, 0 if not. Used by `run_member2_tests.py`.
+
+## Question: what if a campaign has more than 64 people?
+
+Today the run is refused (see page 3). But how should a bigger audience be represented
+without leaking its size?
+
+**A tempting idea that leaks:** split the audience into buckets of 64 rows and send as many
+buckets as needed, for example 3 files of 64 rows for 150 people. The servers see **how many
+buckets** arrive, so they learn a range: 3 buckets means between 129 and 192 people (more
+than 2 x 64, at most 3 x 64). The padding inside each bucket hides the exact number but not
+the range.
+
+**The rule that fixes it:** the shape of what is sent (how many rows, how many buckets) must
+depend **only on public settings, never on the real data.**
+
+Ways to follow that rule:
+
+| Option | How | What leaks | Cost |
+|---|---|---|---|
+| 1. Bigger fixed public maximum (recommended) | Agree on a maximum before the run, for example 640 people. Always send 10 buckets of 64 (or simply 640 rows), and fill unused buckets entirely with padding | Only "at most 640", which everyone already agreed to. Same as today's "at most 64" | All pairs must still be compared: 640 x 1,280 = 819,200 comparisons per campaign, 100 times today's |
+| 2. Public size classes | Round up to one of a few public sizes, for example 64, 256 or 1,024 rows | Which class the audience falls in (a rough range) | Small inputs stay cheap |
+| 3. Random dummy rows | Add a random number of extra padding rows (differential-privacy-style padding) | A noisy size, not the exact one | Some extra rows |
+
+Option 1 is what the current design already does, just with a larger number. In the code it
+means changing the row limits in `owner_prep.py` (`PLATFORM_ROWS`, `RETAILER_ROWS`),
+`mpc/campus_lib.py` and `reference.py`. The JSON format stays the same, only with more rows.
+
+**Buckets alone don't save work.** If any platform row may match any retailer row, every
+platform bucket must still be compared with every retailer bucket, which is the same number of
+comparisons as one big list. Buckets only save work with **hashing into bins**, used by
+efficient PSI protocols: both sides put each token into a bin chosen by the same hash
+function, so only rows in the *same* bin need comparing. Even then, every bin must be padded
+to the same fixed size, or the bin sizes leak information.
+
+**For the presentation:** "Sending a data-dependent number of buckets would leak a range of
+the audience size. The number and size of what is sent must depend only on public limits.
+Larger audiences need a larger public maximum and, for speed, a hashing-based PSI protocol."
 
 ## Cost of phase 1 (from the evaluation)
 
