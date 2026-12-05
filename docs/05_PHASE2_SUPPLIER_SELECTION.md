@@ -16,7 +16,7 @@ Files (by Member 3):
 ## The main program: `mpc/campus_select.mpc`
 
 ```python
-program.active = False                       # semi-honest, same as phase 1
+program.active = sel.SECURITY == "malicious"   # same protocol as phase 1
 args = program.args[1:5]                     # public: quantity_A quantity_B ad_cost_A ad_cost_B
 sel.accept_clients()                         # S1 (C3), S2 (C4), S3 (C5), procurement (C6)
 quotes = sel.receive_quotes()                # 3 secrets from each supplier
@@ -28,7 +28,7 @@ sel.close_clients()
 ```
 
 The public parameters are given when compiling, for example
-`./compile.py -R 64 mpc/campus_select.mpc 40 60 20000 25000`. The compiled program is named
+`./compile.py -R 64 -Z 3 mpc/campus_select.mpc 40 60 20000 25000`. The compiled program is named
 `campus_select-40-60-20000-25000`. A different order size means a different compiled program,
 which is fine because order sizes are public.
 
@@ -228,10 +228,10 @@ The real MPC program is then checked separately by the end-to-end tests (page 7)
 
 | Order size | Splits per campaign | Data sent | MP-SPDZ time |
 |---|---|---|---|
-| 10 | 66 | 0.9 MB | 1.24 s |
-| 40 and 60 (baseline) | 861 and 1,891 | 14.0 MB | 1.33 s |
-| 100 (maximum) | 5,151 | 49.8 MB | 1.42 s |
+| 10 | 66 | 3.5 MB | 1.42 s |
+| 40 and 60 (baseline) | 861 and 1,891 | 9.5 MB | 1.78 s |
+| 100 (maximum) | 5,151 | 21.1 MB | 2.53 s |
 
-Data grows in step with the number of splits. Time barely changes on one laptop because
-start-up costs dominate. On a real network between three companies, data and rounds would
+(Malicious security, the default.) Data grows with the number of splits. Time grows only a
+little on one laptop because start-up costs dominate. On a real network between three companies, data and rounds would
 matter more.

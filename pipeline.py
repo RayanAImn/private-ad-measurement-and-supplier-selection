@@ -15,6 +15,7 @@ import sys
 import time
 from pathlib import Path
 
+from mpc_security import COMPILE_FLAGS, LEVEL, PARTY_BINARY, RUN_SCRIPT
 from supplier_prep import PrepError, public_params
 
 ROOT = Path(__file__).resolve().parent
@@ -22,6 +23,7 @@ SPDZ = (ROOT.parent / "MP-SPDZ").resolve()
 SUPPLIERS = ("S1", "S2", "S3")
 TIMEOUT = 300
 UNLOGGED_CLIENTS = ("marketing", "procurement")
+SECURITY_LABEL = "malicious security with abort" if LEVEL == "malicious" else "semi-honest"
 
 
 class PipelineError(Exception):
@@ -55,7 +57,7 @@ def _phase(program, clients, port, logs):
         procs[name] = subprocess.Popen([str(c) for c in cmd], stdout=out, stderr=subprocess.STDOUT, **kw)
 
     try:
-        start("operators", ["Scripts/ring.sh", program], cwd=SPDZ, env={**os.environ, "PORT": str(port)})
+        start("operators", [RUN_SCRIPT, program], cwd=SPDZ, env={**os.environ, "PORT": str(port)})
         time.sleep(1)
         for name, cmd in clients:
             start(name, cmd)
@@ -78,11 +80,11 @@ def _phase(program, clients, port, logs):
 
 
 def compile_psi():
-    _check_call(["./compile.py", "-R", "64", ROOT / "mpc" / "campus_psi.mpc"], "COMPILE_FAILED", cwd=SPDZ)
+    _check_call(["./compile.py", *COMPILE_FLAGS, ROOT / "mpc" / "campus_psi.mpc"], "COMPILE_FAILED", cwd=SPDZ)
 
 
 def compile_select(params):
-    _check_call(["./compile.py", "-R", "64", ROOT / "mpc" / "campus_select.mpc", *params], "COMPILE_FAILED", cwd=SPDZ)
+    _check_call(["./compile.py", *COMPILE_FLAGS, ROOT / "mpc" / "campus_select.mpc", *params], "COMPILE_FAILED", cwd=SPDZ)
 
 
 def run_job(fixtures, work, port=17000, compile_programs=True):
@@ -92,7 +94,7 @@ def run_job(fixtures, work, port=17000, compile_programs=True):
     parameters (used by evaluate_project.py to time compilation separately).
     """
     fixtures, work = Path(fixtures).resolve(), Path(work).resolve()
-    if not (SPDZ / "Scripts" / "ring.sh").exists():
+    if not (SPDZ / RUN_SCRIPT).exists():
         raise PipelineError("MPC_BACKEND_MISSING")
     shutil.rmtree(work, ignore_errors=True)
     inputs, outputs, logs = work / "inputs", work / "outputs", work / "logs"

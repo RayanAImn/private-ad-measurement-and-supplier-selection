@@ -3,7 +3,7 @@
 For each scenario this script:
   1. writes a scenario copy of Member 1's fixtures under runs/<scenario>/fixtures,
   2. runs owner_prep.py separately for the platform and for the retailer,
-  3. starts the three replicated-ring parties (Scripts/ring.sh campus_psi) and the
+  3. starts the three replicated-ring parties (mpc_security.RUN_SCRIPT campus_psi) and the
      platform, retailer and marketing clients,
   4. compares the marketing report with reference.evaluate(...)["marketing"],
   5. checks that platform and retailer clients received no output bytes,
@@ -23,6 +23,7 @@ import sys
 import time
 from pathlib import Path
 
+from mpc_security import COMPILE_FLAGS, RUN_SCRIPT
 from reference import ROOT, SUPPLIERS, evaluate, load_inputs, measure, prepare
 
 SPDZ = (ROOT.parent / "MP-SPDZ").resolve()
@@ -73,7 +74,7 @@ def sh(cmd, **kw):
 
 
 def compile_program(path, *args):
-    res = sh(["./compile.py", "-R", "64", str(path), *map(str, args)])
+    res = sh(["./compile.py", *COMPILE_FLAGS, str(path), *map(str, args)])
     if res.returncode != 0:
         raise SystemExit("compile failed:\n" + res.stdout + res.stderr)
 
@@ -104,7 +105,7 @@ def run_scenario(name, make, port):
     report_file = out / "marketing_report.json"
     report_file.unlink(missing_ok=True)
     logs = {k: open(out / (k + ".out"), "w") for k in ("operators", "platform", "retailer", "marketing")}
-    procs = {"operators": subprocess.Popen(["Scripts/ring.sh", "campus_psi"], cwd=SPDZ,
+    procs = {"operators": subprocess.Popen([RUN_SCRIPT, "campus_psi"], cwd=SPDZ,
                                            env={**os.environ, "PORT": str(port)},
                                            stdout=logs["operators"], stderr=subprocess.STDOUT)}
     time.sleep(1)
@@ -158,7 +159,7 @@ def run_scenario(name, make, port):
         count, spend = secrets[c]
         handoff += [spend, int(count >= 10)]
     compile_program(CHECK, *handoff)
-    res = sh(["Scripts/ring.sh", "handoff_check-" + "-".join(map(str, handoff))],
+    res = sh([RUN_SCRIPT, "handoff_check-" + "-".join(map(str, handoff))],
              env={**os.environ, "PORT": str(port + 50)})
     check("handoff shares == (spend, eligible) A,B", "HANDOFF_CHECK 1" in res.stdout,
           "expected %s" % handoff)

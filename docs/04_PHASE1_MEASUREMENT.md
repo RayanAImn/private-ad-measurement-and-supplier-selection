@@ -43,7 +43,7 @@ answer, but `reference.py` sees every token and purchase in plain Python, while
 It is short. Reading it top to bottom gives the whole of phase 1:
 
 ```python
-program.active = False            # semi-honest protocol
+program.active = gw.SECURITY == "malicious"   # must match the protocol (mpc_security.py)
 gw.accept_clients()               # wait for platform (C0), retailer (C1), marketing (C2)
 platform = gw.receive_platform()  # 256 secret numbers
 retailer = gw.receive_retailer()  # 768 secret numbers
@@ -239,9 +239,9 @@ Larger audiences need a larger public maximum and, for speed, a hashing-based PS
 | Measure | Value |
 |---|---|
 | Secret equality tests | 2 x 8,192 = 16,384 |
-| Data sent between servers | 51.2 MB |
-| Rounds of communication | about 238 |
-| MP-SPDZ time | about 1.5 s |
+| Data sent between servers | 30.2 MB (2.8 MB semi-honest) |
+| Rounds of communication | about 319 (about 45 semi-honest) |
+| MP-SPDZ time | about 2.3 s (1.2 s semi-honest) |
 
 The cost is **fixed** (padding makes every run the same size). Bigger lists would grow the cost
 with *rows x rows*: doubling both lists makes it 4 times larger.

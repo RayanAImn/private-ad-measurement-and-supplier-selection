@@ -60,6 +60,8 @@ web page and the tests.
 | Operator / party | One of the 3 compute servers (P0, P1, P2) running the MPC program |
 | Client | A program that sends private input to the operators or receives a private output (C0 to C6) |
 | Semi-honest | Security model: servers follow the protocol but may try to learn from what they see |
+| Malicious security (with abort) | Security model we use: a server may cheat in any way; cheating is detected and the run stops without a result |
+| MAC | Message authentication code: a secret check value attached to each share so tampering is detected |
 | Fixture | A fictional example data file used for tests and the demo |
 | Halala | 1/100 of a Saudi riyal. All money in the code is in halalas (integers, no decimals) |
 | Oracle | `reference.py`: a plain, non-private calculator used only to check answers in tests |

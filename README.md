@@ -8,7 +8,7 @@ A retailer picks which of two ad campaigns to repeat, using:
 2. **Private supplier optimization** in MPC: least-cost feasible split of the order across 3 suppliers with private price, stock and shipping.
 3. **Campaign selection**: score = capped spend - ad cost - landed cost; highest positive score wins, else `NO_RECOMMENDATION`.
 
-Privacy techniques (course slides): additive/replicated **secret sharing** (deck 03), 3-party semi-honest **MPC** (deck 05), and a **PSI** variant (deck 07). Backend: Python + MP-SPDZ v0.4.0 (`replicated-ring-party.x`, 64-bit ring).
+Privacy techniques (course slides): additive/replicated **secret sharing** (deck 03), 3-party **MPC** with malicious security with abort (deck 05), and a **PSI** variant (deck 07). Backend: Python + MP-SPDZ v0.4.0 (`sy-rep-ring-party.x`, 64-bit ring; the faster semi-honest `replicated-ring-party.x` is available with `CAMPUS_SECURITY=semi-honest`, see `mpc_security.py`).
 
 **New to the code? Start with the [code guide](docs/README.md).** It explains every part in plain language, in reading order, and ends with a presentation guide.
 
@@ -29,6 +29,7 @@ Privacy techniques (course slides): additive/replicated **secret sharing** (deck
 | `select_sim.py`, `test_selection.py` | Plaintext mirror of the MPC selection and its tests | Member 3 |
 | `run_member3_tests.py` | End-to-end MPC tests for both phases (7 scenarios) | Member 3 |
 | `docker/` | MP-SPDZ v0.4.0 image and run instructions | |
+| `mpc_security.py` | One setting for the MPC protocol (malicious by default, or semi-honest) and compile options | |
 | `registry.py`, `gateway.py`, `pipeline.py` | SQLite run registry and the orchestrator that runs both MPC phases once per job | |
 | `webapp.py`, `web/index.html`, `demo_presets.py` | Role-based demo page and its four scenarios | |
 | `test_gateway.py` | Registry, gateway and web API tests | |
@@ -60,5 +61,5 @@ MPC tests need MP-SPDZ. Easiest on any OS: Docker, see [docker/README.md](docker
 | Procurement and supplier output clients | Done |
 | MP-SPDZ Docker environment | Done (`docker/`) |
 | Run registry (SQLite), gateway, role-based demo page | Done; 4 demo scenarios run through real MPC |
-| Evaluation | Done: [evaluation/REPORT.md](evaluation/REPORT.md) (8/8 scenarios correct, warm run median 3.59 s) |
+| Evaluation | Done: [evaluation/REPORT.md](evaluation/REPORT.md) (8/8 scenarios correct; warm run median 4.76 s with malicious security, 3.18 s semi-honest) |
 | Slides | Not started |

@@ -1,7 +1,7 @@
 """MPC building blocks for private supplier optimization and campaign selection (Member 3).
 
-Imported from mpc/campus_select.mpc, compiled with MP-SPDZ (`./compile.py -R 64 ...`)
-and run with the same semi-honest replicated-ring protocol as campus_psi.
+Imported from mpc/campus_select.mpc, compiled with MP-SPDZ (`./compile.py -R 64 -Z 3 ...`)
+and run with the same 3-party replicated-ring protocol as campus_psi (malicious by default).
 Everything here operates on secret shares (sint). No function reveals a value
 to the compute operators or prints a secret.
 
@@ -14,6 +14,8 @@ Plaintext mirror of this exact algorithm, used by the unit tests: select_sim.py.
 from Compiler.types import sint, regint
 from Compiler.library import listen_for_clients, accept_client_connection, runtime_error_if, print_ln
 from Compiler.instructions import closeclientconnection
+
+from campus_lib import SECURITY  # noqa: F401  (same protocol setting as campus_psi)
 
 PORT_BASE = 14200
 SUPPLIER_IDS = (3, 4, 5)

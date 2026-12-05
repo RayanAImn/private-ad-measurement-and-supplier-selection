@@ -5,6 +5,9 @@ Run inside the Docker image (needs MP-SPDZ), from the repo root:
     docker run --rm -v "${PWD}:/work/project" coe426-mpspdz python3 evaluate_project.py
 
 Writes evaluation/results.json and evaluation/REPORT.md. Synthetic data only.
+To compare security levels, first run it once with CAMPUS_SECURITY=semi-honest (add
+`-e CAMPUS_SECURITY=semi-honest` to docker run): that run writes only
+evaluation/results_semi-honest.json, which the default (malicious) run adds as section 5.
 The plaintext oracle (reference.py) is used here as a trusted test machine would:
 it sees all inputs, which the private system never does.
 """
@@ -22,6 +25,7 @@ from pathlib import Path
 import pipeline
 import run_member2_tests as m2
 from reference import ROOT, SUPPLIERS, best_order, evaluate, load_inputs, measure, prepare
+from mpc_security import COMPILE_FLAGS
 from supplier_prep import public_params
 
 OUT = ROOT / "evaluation"
@@ -31,6 +35,7 @@ ROLES = ("marketing", "procurement", "S1", "S2", "S3", "platform", "coordinator"
 WARM_RUNS = 5
 SCALING_QUANTITIES = (10, 25, 50, 75, 100)
 SCALING_RUNS = 3
+SEMI_HONEST_RESULTS = "results_semi-honest.json"
 _port = [18000]
 
 
@@ -274,7 +279,7 @@ def environment():
     return {"date": date.today().isoformat(), "cpu": cpu, "cpus_available": __import__("os").cpu_count(),
             "memory_gb": round(mem / 1024 ** 2, 1), "os": platform.platform(), "python": platform.python_version(),
             "mpspdz": re.search(r"## ([\d.]+)", changelog).group(1),
-            "protocol": "replicated-ring-party.x (3 parties, semi-honest, 64-bit ring), all on one machine"}
+            "protocol": "%s (3 parties, %s, 64-bit ring), all on one machine" % (pipeline.PARTY_BINARY, pipeline.SECURITY_LABEL)}
 
 
 # ---------------------------------------------------------------- report
@@ -328,7 +333,8 @@ def report(res):
               perf["communication"]["measurement"]["rounds"], perf["communication"]["selection"]["rounds"]),
           "| Plain calculation (reference.py, same fixture, median of 200) | %.3f ms |" % perf["plain_median_ms"],
           "| Overhead of the private run vs plain | about %sx |" % format(perf["overhead_factor"], ","),
-          "| SRS target (NFR-05): full fixture in 120 s or less | met |", "",
+          "| SRS target (NFR-05): full fixture in 120 s or less | %s |" % (
+              "met" if perf["warm_total_slowest_s"] <= 120 else "**not met**"), "",
           "Warm-run wall time includes local preparation, process start-up and a fixed 1 s wait per phase for the "
           "operators to listen before clients connect. MP-SPDZ's own time includes waiting for client connections and "
           "preprocessing.", "",
@@ -343,11 +349,13 @@ def report(res):
             r["quantity"], format(r["candidates_per_campaign"], ","), r["compile_select_s"], r["selection_phase_median_s"],
             r["selection_mpspdz_median_s"], r["selection_data_mb"], "yes" if r["correct"] else "**NO**"))
     first, last = res["scaling"][0], res["scaling"][-1]
-    L += ["", "Communication grows in step with the number of splits (%.1f MB at %d splits, %.1f MB at %s), while the "
-          "selection time on one laptop stays near %.1f s because fixed start-up costs dominate at this size. On real "
-          "networks between separate operators, the data volume and the round count would matter more." % (
+    L += ["", "Communication grows with the number of splits (%.1f MB at %d splits, %.1f MB at %s), while the "
+          "selection phase on one laptop only grows from %.1f s to %.1f s because fixed start-up costs dominate at "
+          "this size. On real networks between separate operators, the data volume and the round count would matter "
+          "more." % (
               first["selection_data_mb"], first["candidates_per_campaign"], last["selection_data_mb"],
-              format(last["candidates_per_campaign"], ","), last["selection_phase_median_s"])]
+              format(last["candidates_per_campaign"], ","), first["selection_phase_median_s"],
+              last["selection_phase_median_s"])]
     cap, sup = res["tradeoffs"]["capping"], res["tradeoffs"]["suppression"]
     L += ["", "**Spend cap (SAR 1,000 per buyer):** " + "; ".join(
         "campaign %s: %s uncapped vs %s capped (%s lower)" % (c, sar(v["uncapped"]), sar(v["capped"]), sar(v["reduction"]))
@@ -358,11 +366,61 @@ def report(res):
           "**Padding:** inputs are always 64 exposures and 128 buyers per campaign, so the measurement cost is fixed "
           "(64 x 128 = 8,192 secret equality tests per campaign) and does not reveal the real list sizes. Larger "
           "padded cohorts grow this cost with the product of the two sizes.", ""]
+    L += security_comparison(res)
     return "\n".join(L)
 
 
+def security_comparison(res):
+    """Section 5: the same measurements under the semi-honest protocol, if that run's results exist."""
+    other_file = OUT / SEMI_HONEST_RESULTS
+    if not other_file.exists():
+        return []
+    runs = {"semi": json.loads(other_file.read_text(encoding="utf-8")), "mal": res}
+
+    def row(label, f):
+        return "| %s | %s | %s |" % (label, f(runs["semi"]), f(runs["mal"]))
+
+    def comm(phase, key, fmt):
+        return lambda r: fmt % r["performance"]["communication"][phase][key]
+
+    def correct(r):
+        good = sum(1 for x in r["correctness"] if x["match"] and not x["log_leaks"])
+        return "%d of %d" % (good, len(r["correctness"]))
+
+    def median_mpc(r):
+        m = r["performance"]["mpspdz_online_median_s"]
+        return "%.3f s / %.3f s" % (m["measurement"], m["selection"])
+
+    def warm(r):
+        p = r["performance"]
+        return "%.2f s / %.2f s" % (p["warm_total_median_s"], p["warm_total_slowest_s"])
+
+    binary = lambda r: r["environment"]["protocol"].split()[0]
+    return ["## 5. Security level: semi-honest vs malicious", "",
+            "Same machine, same scenarios, same compile options (`%s`). The semi-honest column comes from a run "
+            "with `CAMPUS_SECURITY=semi-honest` (%s, %s)." % (
+                " ".join(COMPILE_FLAGS), SEMI_HONEST_RESULTS, runs["semi"]["environment"]["date"]), "",
+            "| Measure | Semi-honest (`%s`) | Malicious with abort (`%s`) |" % (binary(runs["semi"]), binary(runs["mal"])),
+            "|---|---|---|",
+            row("Scenarios correct, logs clean", correct),
+            row("Warm run median / slowest", warm),
+            row("Cold run (compiles included)", lambda r: "%.2f s" % r["performance"]["cold_run"]["total_s"]),
+            row("MP-SPDZ time: measurement / selection", median_mpc),
+            row("Data sent: measurement", comm("measurement", "global_data_mb", "%.1f MB")),
+            row("Data sent: selection", comm("selection", "global_data_mb", "%.1f MB")),
+            row("Rounds (party 0): measurement", comm("measurement", "rounds", "~%d")),
+            row("Rounds (party 0): selection", comm("selection", "rounds", "~%d")),
+            row("Overhead vs plain calculation", lambda r: "about %sx" % format(r["performance"]["overhead_factor"], ",")),
+            "",
+            "Malicious security with abort (honest majority): every share carries an authentication tag (MAC) that "
+            "the honest parties check, so a single server that deviates from the protocol is detected and the run "
+            "stops without releasing a result. It does not protect against two colluding servers, a server that only "
+            "makes the run abort, or owners entering false data. Detection comes from MP-SPDZ's protocol; this "
+            "evaluation measures its cost and checks correctness, it does not inject a cheating server.", ""]
+
+
 def main():
-    if not (pipeline.SPDZ / "Scripts" / "ring.sh").exists():
+    if not (pipeline.SPDZ / pipeline.RUN_SCRIPT).exists():
         raise SystemExit("MP-SPDZ not found: run inside the Docker image (see docker/README.md)")
     shutil.rmtree(WORK, ignore_errors=True)
     started = time.time()
@@ -375,8 +433,11 @@ def main():
     res["scaling"] = scaling_runs()
     res["tradeoffs"] = tradeoffs()
     OUT.mkdir(exist_ok=True)
-    (OUT / "results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
-    (OUT / "REPORT.md").write_text(report(res), encoding="utf-8", newline="\n")
+    if pipeline.LEVEL == "malicious":       # the project default: full report
+        (OUT / "results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+        (OUT / "REPORT.md").write_text(report(res), encoding="utf-8", newline="\n")
+    else:                                   # comparison data, added to the report as section 5
+        (OUT / SEMI_HONEST_RESULTS).write_text(json.dumps(res, indent=2), encoding="utf-8")
     shutil.rmtree(WORK, ignore_errors=True)
     bad = [r["scenario"] for r in res["correctness"] if not r["match"] or r["log_leaks"]] + \
           [r["quantity"] for r in res["scaling"] if not r["correct"]]

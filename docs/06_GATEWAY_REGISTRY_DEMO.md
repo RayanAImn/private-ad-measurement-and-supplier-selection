@@ -28,7 +28,7 @@ Everything uses only Python's standard library (no Flask, no extra packages).
    `supplier_prep.py` for S1, S2, S3, each as a **separate process** that reads only its own
    file. Outputs go to `work/inputs/`.
 4. **Phase 1.** Compiles `campus_psi`, then `_phase(...)` starts the 3 servers
-   (`Scripts/ring.sh campus_psi`), waits 1 second for them to listen, then starts the
+   (`Scripts/sy-rep-ring.sh campus_psi`, chosen in `mpc_security.py`), waits 1 second for them to listen, then starts the
    platform, retailer and marketing clients, and waits for all of them to finish.
 5. **Phase 2.** Compiles `campus_select` with the 4 public numbers, then starts the servers
    and the S1, S2, S3 and procurement clients the same way.

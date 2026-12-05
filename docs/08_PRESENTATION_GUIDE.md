@@ -12,7 +12,7 @@ technical (including innovation) and 30% communication. This page is a suggestio
 | 2:00 to 3:15 | Member 2 | Phase 1: padding, all-pairs secret comparison, 10-buyer release rule, spend cap, secret handoff | 3, 4 |
 | 3:15 to 4:30 | Member 3 | Phase 2: try every split obliviously, penalty for impossible splits, packed key, tournament, gated decision | 5 |
 | 4:30 to 5:45 | Anyone | **Live demo** (script below) | 6 |
-| 5:45 to 6:40 | Anyone | Evaluation: 8/8 correct, 3.6 s per run, 1,237x overhead, 51 MB, trade-offs (cap, suppression), the log leak we found and fixed | 7 |
+| 5:45 to 6:40 | Anyone | Evaluation: 8/8 correct, 4.8 s per run with malicious security (3.2 s semi-honest), 1,685x overhead, trade-offs (cap, suppression), the log leak we found and fixed | 7 |
 | 6:40 to 7:00 | Anyone | Limitations and what we would do next | 1 |
 
 ## Demo script (about 75 seconds)
@@ -35,6 +35,9 @@ Backup if Docker fails: screenshots of these screens, and `evaluation/REPORT.md`
 
 ## Innovation points to highlight
 
+- **Malicious security at low cost.** We switched from semi-honest to malicious security
+  with abort and, by testing MP-SPDZ's protocols and options, kept a full run under 5 s
+  (the first malicious protocol we tried took 137 s for phase 1 alone).
 - **Two MPC phases joined without revealing anything in between.** The spend of a suppressed
   campaign is used in the decision but never shown to anyone (secret handoff through
   shares saved in files).
@@ -61,7 +64,7 @@ supports external clients directly.
 
 **Q: Why three servers?**
 Replicated secret sharing with 3 parties and an honest majority is one of the fastest MPC
-settings, and it fits a semi-honest model. Each server holds 2 of the 3 shares, so one server
+settings, and MP-SPDZ offers it with malicious security. Each server holds 2 of the 3 shares, so one server
 alone learns nothing.
 
 **Q: What if two servers collude?**
@@ -69,14 +72,21 @@ Then they can rebuild the secrets. Our security assumes at most one of the three
 and that they are run by different organisations. In our demo they all run on one laptop, so
 this separation is simulated.
 
-**Q: What does "semi-honest" mean? What if a server cheats?**
-Semi-honest means servers follow the protocol but may try to learn from what they see. A
-server that changes the computation isn't detected. MP-SPDZ has malicious-secure protocols
-(for example with MACs) that we could switch to, at a higher cost.
+**Q: What if a server cheats?**
+It is detected. We use malicious security with abort (`sy-rep-ring-party.x`): every share
+carries a MAC (a secret check value), so if a server changes a value, the honest servers
+notice and the run stops without releasing any result. A cheater can make the run fail, but
+can't get a false result accepted or learn secrets. It costs about 1.6 s more per run (4.76 s
+vs 3.18 s for the semi-honest protocol) and about 11 times more data.
+
+**Q: What is the difference between semi-honest and malicious security?**
+Semi-honest assumes servers follow the protocol and only try to learn from what they see.
+Malicious assumes they may do anything, including sending wrong values. Both still need an
+honest majority: two colluding servers can rebuild the secrets.
 
 **Q: Why compare all 64 x 128 pairs? Isn't that slow?**
 It is the data-oblivious way: the work never depends on where the matches are. Sorting or
-hashing would show the servers which entries matched. At our size it takes about 1.5 s.
+hashing would show the servers which entries matched. At our size it takes about 2.3 s.
 
 **Q: Why pad to 64 and 128 rows?**
 So the number of values sent doesn't reveal how many people saw the ad or bought.
@@ -106,7 +116,7 @@ as output leakage in the evaluation.
 
 **Q: Why try all splits instead of a smart algorithm (greedy, linear programming)?**
 A smart algorithm takes different steps depending on prices and stock, which would leak them.
-Trying all splits has fixed work. For 100 units that's 5,151 splits per campaign and about 50
+Trying all splits has fixed work. For 100 units that's 5,151 splits per campaign and about 21
 MB of traffic, which is still fast.
 
 **Q: How do you know the MPC result is correct?**
@@ -114,13 +124,13 @@ We compare every output with a plain Python calculator (`reference.py`). For the
 a plain copy of the MPC algorithm (`select_sim.py`) is also tested against 400 random cases.
 The real MPC passes 8 of 8 evaluation scenarios and 11 end-to-end test scenarios.
 
-**Q: Why is it 1,237 times slower than plain Python?**
+**Q: Why is it 1,685 times slower than plain Python?**
 Every multiplication and comparison needs messages between servers. 2.9 ms becomes about
-3.6 s, which is still far below the SRS limit of 120 s.
+4.8 s, which is still far below the SRS limit of 120 s.
 
 **Q: Why doesn't time grow with order size in your scaling test?**
 All servers are on one laptop, so sending data is nearly free and start-up costs dominate.
-Data does grow (0.9 MB to 49.8 MB). On a real network, time would grow with it.
+Data does grow (3.5 MB to 21.1 MB). On a real network, time would grow with it.
 
 **Q: What stops someone from running the job twice with a small change, to learn about one buyer?**
 The run registry. A job runs once. The same settings under a new name are refused
@@ -131,7 +141,7 @@ No, it's a demo. The role switcher isn't a login. A real deployment would need s
 role and the three servers in three separate organisations.
 
 **Q: What would you do next?**
-Run the three servers on separate machines or clouds; switch to a malicious-secure protocol;
+Run the three servers on separate machines or clouds (we already use malicious security);
 add real authentication; possibly add differential privacy noise to the released counts.
 
 ## Numbers to remember
@@ -143,7 +153,8 @@ add real authentication; possibly add differential privacy noise to the released
 | Matched buyers | A 18 (SAR 1,450), B 23 (SAR 1,850) |
 | Secret equality tests in phase 1 | 16,384 (64 x 128 x 2) |
 | Splits | 861 for A (40 units), 1,891 for B (60 units), max 5,151 |
-| Full run | 3.59 s median, 5.53 s first run |
-| Overhead vs plain | about 1,237x |
-| Traffic | 51.2 MB phase 1, 14.0 MB phase 2 |
-| Correctness | 8 of 8 evaluation scenarios, 48 unit tests, 11 MPC test scenarios |
+| Security | Malicious with abort (`sy-rep-ring-party.x`), honest majority |
+| Full run | 4.76 s median, 6.73 s first run (semi-honest: 3.18 s) |
+| Overhead vs plain | about 1,685x |
+| Traffic | 30.2 MB phase 1, 9.5 MB phase 2 (semi-honest: 2.8 and 0.8 MB) |
+| Correctness | 8 of 8 evaluation scenarios, 47 unit tests, 11 MPC test scenarios |

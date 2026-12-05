@@ -13,6 +13,9 @@ Run the tests (PowerShell or cmd, from the repo root):
     docker run --rm -v "${PWD}:/work/project" coe426-mpspdz python3 run_member2_tests.py
     docker run --rm -v "${PWD}:/work/project" coe426-mpspdz python3 run_member3_tests.py
 
+The protocol is malicious-secure by default. To run the faster semi-honest protocol instead, add
+`-e CAMPUS_SECURITY=semi-honest` after `docker run --rm` (see `mpc_security.py`).
+
 From Git Bash, prefix the command with `MSYS_NO_PATHCONV=1` so the mount path is not rewritten.
 
 Start the role-based demo page (then open http://localhost:8000):

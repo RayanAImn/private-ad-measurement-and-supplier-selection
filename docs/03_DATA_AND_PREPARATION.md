@@ -93,7 +93,7 @@ exactly 64 and 128 rows per campaign, whatever the real numbers are.
 the run (Member 1's `reference.py` uses the same limits). They must be fixed for padding to
 work. They are small because Phase 1 compares every platform row with every retailer row, so
 its cost grows with the two sizes **multiplied**: 64 x 128 = 8,192 secret comparisons per
-campaign, about 1.5 s and 51 MB for both campaigns. Ten times bigger lists would mean 100
+campaign, about 2.3 s and 30 MB for both campaigns. Ten times bigger lists would mean 100
 times more work.
 
 **What if there are more than 64 people (or 128 buyers)?** The run is **refused before

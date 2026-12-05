@@ -1,6 +1,6 @@
 """MPC building blocks for the Campus Analytics Gateway (Member 2).
 
-Imported from .mpc programs compiled with MP-SPDZ (`./compile.py -R 64 ...`).
+Imported from .mpc programs compiled with MP-SPDZ (`./compile.py -R 64 -Z 3 ...`).
 Everything here operates on secret shares (sint). No function in this module
 reveals a value to the compute operators or prints a secret.
 
@@ -11,10 +11,17 @@ Client roles (TLS client certificates Player-Data/C<id>.pem):
 
 Member 3 interface: see campaign_measures() and HANDOFF_LAYOUT.
 """
+import os
+
 from Compiler.types import sint, regint
 from Compiler.library import (listen_for_clients, accept_client_connection,
                               runtime_error_if, print_ln)
 from Compiler.instructions import closeclientconnection
+
+# Protocol choice, read at compile time; must match the run script (see ../mpc_security.py).
+# "malicious": malicious-rep-ring-party.x (default); "semi-honest": replicated-ring-party.x.
+SECURITY = os.environ.get("CAMPUS_SECURITY", "malicious")
+assert SECURITY in ("malicious", "semi-honest"), "CAMPUS_SECURITY must be malicious or semi-honest"
 
 PORT_BASE = 14100
 PLATFORM, RETAILER, MARKETING = 0, 1, 2

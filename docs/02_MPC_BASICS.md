@@ -38,8 +38,8 @@ that, so they never wrap.
   communication. Each server just adds its own shares. This is very cheap.
 - **Multiplying** two secrets needs one round of messages between the servers.
 - **Comparing** two secrets (`==`, `<`, `>=`, `>`) is the expensive part. Internally it
-  splits the numbers into bits and needs many rounds and a lot of data. Most of our 51 MB of
-  traffic in phase 1 comes from 16,384 secret equality tests (8,192 per campaign).
+  splits the numbers into bits and needs many rounds and a lot of data. Most of phase 1's
+  traffic (30 MB) comes from 16,384 secret equality tests (8,192 per campaign).
 
 The result of a comparison is itself a secret: a hidden 0 or 1 (a "secret bit"). Nobody
 learns whether the comparison was true.
@@ -53,19 +53,50 @@ handles the shares, the network messages and the security.
 How a run works:
 
 ```
-1. compile   ./compile.py -R 64 mpc/campus_psi.mpc
+1. compile   ./compile.py -R 64 -Z 3 mpc/campus_psi.mpc
              Turns our .mpc program (Python syntax) into bytecode.
              The program's shape is fixed here, using public numbers only.
 
-2. run       Scripts/ring.sh campus_psi
-             Starts 3 copies of replicated-ring-party.x (P0, P1, P2).
+2. run       Scripts/sy-rep-ring.sh campus_psi
+             Starts 3 copies of sy-rep-ring-party.x (P0, P1, P2).
              They connect to each other and wait for clients.
 
 3. clients   Our Python clients connect (TLS) and send inputs or wait for outputs.
 ```
 
-`replicated-ring-party.x` is the MP-SPDZ program for "3 parties, semi-honest, replicated
-secret sharing over a ring". This matches course deck 05 (semi-honest MPC).
+`sy-rep-ring-party.x` is the MP-SPDZ program for "3 parties, replicated secret sharing over a
+ring, **malicious security with abort**" (SY stands for "SPDZ-wise"). This matches course deck 05.
+`-Z 3` is a compiler option that makes comparisons much cheaper with 3 parties (see "Security
+level" below).
+
+The protocol is chosen in one place, `mpc_security.py`, used by every script. Setting the
+environment variable `CAMPUS_SECURITY=semi-honest` switches to `replicated-ring-party.x`
+(started with `Scripts/ring.sh`).
+
+## Security level: semi-honest vs malicious
+
+- **Semi-honest** (`replicated-ring-party.x`): the servers are assumed to follow the protocol
+  and only try to learn from what they see. A server that sends wrong values on purpose could
+  change the result without anyone noticing.
+- **Malicious with abort** (`sy-rep-ring-party.x`, our default): each share also carries a
+  **MAC**, a secret check value. If a server changes a value, the check fails, the honest
+  servers notice, and the run **stops with no result**. So a cheater can't get a false result
+  accepted or learn secrets, but it can make the run fail.
+
+Both still need an **honest majority**: if 2 of the 3 servers collude, they can rebuild the
+secrets.
+
+Cost, measured by our evaluation (`evaluation/REPORT.md`, section 5):
+
+| | Semi-honest | Malicious with abort |
+|---|---|---|
+| Full run (median) | 3.18 s | 4.76 s |
+| Data sent: phase 1 / phase 2 | 2.8 MB / 0.8 MB | 30.2 MB / 9.5 MB |
+
+How we got here: MP-SPDZ has three malicious 3-party protocols. Without `-Z 3`, phase 1 took
+137 s with `malicious-rep-ring`, 133 s with `ps-rep-ring` and 48 s with `sy-rep-ring`. With
+`-Z 3`, `sy-rep-ring` took about 2 s (`malicious-rep-ring` does not support `-Z 3`). The same
+option also cut the semi-honest traffic in phase 1 from 51 MB to about 3 MB.
 
 ## Idea 4: `sint`, `regint` and normal Python inside `.mpc` files
 

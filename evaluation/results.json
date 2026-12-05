@@ -1,87 +1,87 @@
 {
   "environment": {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "cpu": "AMD Ryzen 5 4600H with Radeon Graphics",
     "cpus_available": 8,
     "memory_gb": 11.7,
     "os": "Linux-6.18.33.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
     "python": "3.10.12",
     "mpspdz": "0.4.0",
-    "protocol": "replicated-ring-party.x (3 parties, semi-honest, 64-bit ring), all on one machine"
+    "protocol": "sy-rep-ring-party.x (3 parties, malicious security with abort, 64-bit ring), all on one machine"
   },
   "performance": {
     "compile_s": {
-      "campus_psi": 0.8,
-      "campus_select": 1.49
+      "campus_psi": 0.92,
+      "campus_select": 1.42
     },
     "cold_run": {
-      "preparation_s": 0.39,
-      "measurement_s": 2.24,
-      "selection_s": 2.89,
-      "total_s": 5.53
+      "preparation_s": 0.38,
+      "measurement_s": 3.09,
+      "selection_s": 3.27,
+      "total_s": 6.73
     },
     "warm_runs": [
       {
-        "preparation_s": 0.4,
-        "measurement_s": 1.66,
-        "selection_s": 1.52,
-        "total_s": 3.59,
-        "measurement_mpspdz_s": 1.50488,
-        "selection_mpspdz_s": 1.33352
+        "preparation_s": 0.38,
+        "measurement_s": 2.42,
+        "selection_s": 1.91,
+        "total_s": 4.72,
+        "measurement_mpspdz_s": 2.28384,
+        "selection_mpspdz_s": 1.77483
+      },
+      {
+        "preparation_s": 0.39,
+        "measurement_s": 2.41,
+        "selection_s": 1.97,
+        "total_s": 4.76,
+        "measurement_mpspdz_s": 2.27974,
+        "selection_mpspdz_s": 1.78973
+      },
+      {
+        "preparation_s": 0.39,
+        "measurement_s": 2.62,
+        "selection_s": 1.91,
+        "total_s": 4.92,
+        "measurement_mpspdz_s": 2.44023,
+        "selection_mpspdz_s": 1.78391
+      },
+      {
+        "preparation_s": 0.39,
+        "measurement_s": 2.41,
+        "selection_s": 1.92,
+        "total_s": 4.72,
+        "measurement_mpspdz_s": 2.26515,
+        "selection_mpspdz_s": 1.76236
       },
       {
         "preparation_s": 0.4,
-        "measurement_s": 1.72,
-        "selection_s": 1.47,
-        "total_s": 3.59,
-        "measurement_mpspdz_s": 1.54434,
-        "selection_mpspdz_s": 1.33006
-      },
-      {
-        "preparation_s": 0.44,
-        "measurement_s": 1.77,
-        "selection_s": 1.57,
-        "total_s": 3.77,
-        "measurement_mpspdz_s": 1.61309,
-        "selection_mpspdz_s": 1.4041
-      },
-      {
-        "preparation_s": 0.41,
-        "measurement_s": 1.81,
-        "selection_s": 1.48,
-        "total_s": 3.7,
-        "measurement_mpspdz_s": 1.6463,
-        "selection_mpspdz_s": 1.31789
-      },
-      {
-        "preparation_s": 0.43,
-        "measurement_s": 1.66,
-        "selection_s": 1.46,
-        "total_s": 3.55,
-        "measurement_mpspdz_s": 1.53674,
-        "selection_mpspdz_s": 1.33029
+        "measurement_s": 2.57,
+        "selection_s": 1.97,
+        "total_s": 4.93,
+        "measurement_mpspdz_s": 2.41413,
+        "selection_mpspdz_s": 1.815
       }
     ],
-    "warm_total_median_s": 3.59,
-    "warm_total_slowest_s": 3.77,
+    "warm_total_median_s": 4.76,
+    "warm_total_slowest_s": 4.93,
     "mpspdz_online_median_s": {
-      "measurement": 1.544,
-      "selection": 1.33
+      "measurement": 2.284,
+      "selection": 1.784
     },
     "communication": {
       "measurement": {
-        "mpspdz_time_s": 1.5221,
-        "global_data_mb": 51.2424,
-        "rounds": 238
+        "mpspdz_time_s": 2.26935,
+        "global_data_mb": 30.2134,
+        "rounds": 319
       },
       "selection": {
-        "mpspdz_time_s": 1.32759,
-        "global_data_mb": 14.0354,
-        "rounds": 166
+        "mpspdz_time_s": 1.77329,
+        "global_data_mb": 9.45652,
+        "rounds": 387
       }
     },
-    "plain_median_ms": 2.903,
-    "overhead_factor": 1237,
+    "plain_median_ms": 2.826,
+    "overhead_factor": 1685,
     "role_fields": {
       "marketing": [
         "A.state",
@@ -404,45 +404,45 @@
       "quantity": 10,
       "candidates_per_campaign": 66,
       "compile_select_s": 0.51,
-      "selection_phase_median_s": 1.37,
-      "selection_mpspdz_median_s": 1.242,
-      "selection_data_mb": 0.908568,
+      "selection_phase_median_s": 1.56,
+      "selection_mpspdz_median_s": 1.422,
+      "selection_data_mb": 3.4681,
       "correct": true
     },
     {
       "quantity": 25,
       "candidates_per_campaign": 351,
-      "compile_select_s": 0.78,
-      "selection_phase_median_s": 1.39,
-      "selection_mpspdz_median_s": 1.244,
-      "selection_data_mb": 3.90828,
+      "compile_select_s": 0.77,
+      "selection_phase_median_s": 1.67,
+      "selection_mpspdz_median_s": 1.523,
+      "selection_data_mb": 4.53811,
       "correct": true
     },
     {
       "quantity": 50,
       "candidates_per_campaign": 1326,
-      "compile_select_s": 1.12,
-      "selection_phase_median_s": 1.42,
-      "selection_mpspdz_median_s": 1.287,
-      "selection_data_mb": 13.4919,
+      "compile_select_s": 1.06,
+      "selection_phase_median_s": 1.96,
+      "selection_mpspdz_median_s": 1.817,
+      "selection_data_mb": 9.33308,
       "correct": true
     },
     {
       "quantity": 75,
       "candidates_per_campaign": 2926,
-      "compile_select_s": 1.44,
-      "selection_phase_median_s": 1.48,
-      "selection_mpspdz_median_s": 1.341,
-      "selection_data_mb": 28.906,
+      "compile_select_s": 1.5,
+      "selection_phase_median_s": 2.27,
+      "selection_mpspdz_median_s": 2.088,
+      "selection_data_mb": 14.728,
       "correct": true
     },
     {
       "quantity": 100,
       "candidates_per_campaign": 5151,
-      "compile_select_s": 2.61,
-      "selection_phase_median_s": 1.57,
-      "selection_mpspdz_median_s": 1.419,
-      "selection_data_mb": 49.7882,
+      "compile_select_s": 2.81,
+      "selection_phase_median_s": 2.67,
+      "selection_mpspdz_median_s": 2.525,
+      "selection_data_mb": 21.1499,
       "correct": true
     }
   ],

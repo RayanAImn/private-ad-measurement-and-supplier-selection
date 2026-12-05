@@ -1,7 +1,7 @@
 # TEST ONLY (synthetic data): verify the secret shares written by campus_psi for Member 3.
 #
-# Compile: ./compile.py -R 64 ../Campus_Gateway/mpc/handoff_check.mpc <spend_A> <elig_A> <spend_B> <elig_B>
-# Run:     Scripts/ring.sh handoff_check-<spend_A>-<elig_A>-<spend_B>-<elig_B>
+# Compile: ./compile.py -R 64 -Z 3 ../Campus_Gateway/mpc/handoff_check.mpc <spend_A> <elig_A> <spend_B> <elig_B>
+# Run:     Scripts/sy-rep-ring.sh handoff_check-<spend_A>-<elig_A>-<spend_B>-<elig_B>
 #
 # Reads the four shares exactly as Member 3 would, compares them with the
 # expected values inside MPC and reveals a single bit (all equal or not).
@@ -11,7 +11,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(program.infile)))
 import campus_lib as gw
 
-program.active = False
+program.active = gw.SECURITY == "malicious"
 expected = [int(x) for x in program.args[1:1 + len(gw.HANDOFF_LAYOUT)]]
 assert len(expected) == len(gw.HANDOFF_LAYOUT), 'pass 4 expected values'
 

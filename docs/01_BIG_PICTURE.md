@@ -168,8 +168,10 @@ The expected output for all 7 roles is stored in `expected/baseline.json`.
 
 Be ready to say these honestly in the presentation:
 
-- **Semi-honest security only.** The three servers are assumed to follow the program. A
-  server that cheats on purpose isn't detected.
+- **Malicious security with abort, not more.** A server that cheats (sends wrong values) is
+  detected and the run stops with no result. But a cheating server can still make the run
+  fail on purpose. (We started with the faster semi-honest protocol, which assumes servers
+  follow the program; it is still available with `CAMPUS_SECURITY=semi-honest`.)
 - **No two servers may collude.** With replicated secret sharing among 3 servers, any 2 of
   them together can rebuild the secrets. Security relies on at least 2 of the 3 operators
   being honest and separate.
@@ -185,7 +187,7 @@ Be ready to say these honestly in the presentation:
 | Course deck | Topic | Where |
 |---|---|---|
 | 03 | Secret sharing (additive / replicated) | How every value is stored inside MP-SPDZ |
-| 05 | MPC, semi-honest model | Both phases; 3-party honest-majority protocol |
+| 05 | MPC, semi-honest and malicious models | Both phases; 3-party honest-majority protocol, malicious security with abort |
 | 07 | PSI (private set intersection) | Phase 1 is a PSI variant: "intersection-sum" (count and sum over the matched items instead of listing them) |
 
 Not used: homomorphic encryption, garbled circuits, differential privacy. The 10-buyer

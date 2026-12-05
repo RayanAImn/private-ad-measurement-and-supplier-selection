@@ -23,6 +23,7 @@ import sys
 import time
 
 import run_member2_tests as m2
+from mpc_security import RUN_SCRIPT
 from reference import ROOT, SUPPLIERS, best_order, evaluate, load_inputs
 from supplier_prep import public_params
 
@@ -95,7 +96,7 @@ def run_scenario(name, port):
 
     started = time.time()
     logs = {k: open(out / ("select_" + k + ".out"), "w") for k in ("operators",) + SUPPLIERS + ("procurement",)}
-    procs = {"operators": subprocess.Popen(["Scripts/ring.sh", program], cwd=SPDZ,
+    procs = {"operators": subprocess.Popen([RUN_SCRIPT, program], cwd=SPDZ,
                                            env={**os.environ, "PORT": str(port + 20)},
                                            stdout=logs["operators"], stderr=subprocess.STDOUT)}
     time.sleep(1)

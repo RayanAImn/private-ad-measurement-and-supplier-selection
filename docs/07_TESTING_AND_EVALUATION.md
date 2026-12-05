@@ -9,7 +9,7 @@ checks.
 python -m unittest -v test_reference test_owner_prep test_selection test_gateway
 ```
 
-48 tests, a few seconds.
+47 tests, a few seconds.
 
 | File | What it checks |
 |---|---|
@@ -64,23 +64,29 @@ It takes about 2 minutes and writes `evaluation/results.json` (raw numbers) and
 |---|---|---|
 | Correctness | 8 scenarios through the real pipeline; all 7 role views compared with the oracle | 8 of 8 match |
 | Privacy | 9 vs 10 buyers; bytes received by owners; log scan for secret values; which fields each role gets | 9 is suppressed, 10 is released; owners get 0 bytes; logs clean |
-| Performance | Compile time, first (cold) run, 5 warm runs, plain calculation time | Median **3.59 s** per full run (SRS limit: 120 s) |
-| Scaling | Order sizes 10, 25, 50, 75, 100, 3 runs each | Data grows from 0.9 MB to 49.8 MB; time stays about 1.4 to 1.6 s |
+| Performance | Compile time, first (cold) run, 5 warm runs, plain calculation time | Median **4.76 s** per full run (SRS limit: 120 s) |
+| Scaling | Order sizes 10, 25, 50, 75, 100, 3 runs each | Data grows from 3.5 MB to 21.1 MB; the selection phase from 1.6 s to 2.7 s |
+| Security level | The same measurements with the semi-honest protocol (section 5 of the report) | Malicious: 4.76 s per run; semi-honest: 3.18 s; both 8 of 8 correct |
 | Trade-offs | Effect of the spend cap and of suppression | See below |
 
 ### What the numbers mean
 
-- **3.59 s per run.** Warm runs reuse the already compiled programs. The time includes local
+All numbers below are for the default protocol, malicious security with abort.
+
+- **4.76 s per run.** Warm runs reuse the already compiled programs. The time includes local
   preparation, starting the processes, and a fixed 1 s wait per phase for the servers to start
-  listening. The first (cold) run, with compiling, took 5.53 s. The MPC part itself is about
-  1.5 s (phase 1) + 1.3 s (phase 2).
-- **About 1,237 times slower than plain Python** (2.9 ms). This is the cost of privacy.
+  listening. The first (cold) run, with compiling, took 6.73 s. The MPC part itself is about
+  2.3 s (phase 1) + 1.8 s (phase 2).
+- **About 1,685 times slower than plain Python** (2.8 ms). This is the cost of privacy.
   It's normal for MPC and still only a few seconds.
-- **51 MB and 14 MB of traffic.** Comparisons are expensive in MPC (page 2). Phase 1 does
+- **30 MB and 9.5 MB of traffic.** Comparisons are expensive in MPC (page 2). Phase 1 does
   16,384 secret equality tests.
 - **Why time doesn't grow with order size.** All three servers are on one laptop, so the
   network is instant and fixed start-up costs dominate. Between real companies over the
-  internet, the 50 MB and about 166 to 238 rounds of messages would make larger cases slower.
+  internet, the data and the about 319 to 387 rounds of messages would make larger cases slower.
+- **Malicious vs semi-honest.** Catching cheating servers costs about 1.6 s more per run
+  (4.76 s vs 3.18 s) and about 11 times more data, because every share carries a check
+  value (MAC) that the servers verify.
 - **Spend cap trade-off.** Campaign A drops from SAR 1,550 (uncapped) to SAR 1,450 (capped)
   because one buyer spent SAR 1,100. Privacy and fairness cost a little accuracy.
 - **Suppression trade-off.** With 9 buyers, A would have scored SAR 190 but isn't allowed to

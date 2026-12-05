@@ -3,8 +3,8 @@
 # Public arguments (from the approved manifest, see supplier_prep.public_params):
 #     quantity_A quantity_B ad_cost_A ad_cost_B      (ad costs in halalas)
 #
-# Compile (from ../MP-SPDZ):  ./compile.py -R 64 ../<repo>/mpc/campus_select.mpc 40 60 20000 25000
-# Run parties:                Scripts/ring.sh campus_select-40-60-20000-25000
+# Compile (from ../MP-SPDZ):  ./compile.py -R 64 -Z 3 ../<repo>/mpc/campus_select.mpc 40 60 20000 25000
+# Run parties:                Scripts/sy-rep-ring.sh campus_select-40-60-20000-25000
 # Clients:                    see ../<repo>/clients/select_client.py
 #
 # Run after campus_psi with the same three operators: it reads campus_psi's secret
@@ -15,7 +15,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(program.infile)))
 import select_lib as sel
 
-program.active = False   # semi-honest replicated ring, same as campus_psi
+program.active = sel.SECURITY == "malicious"   # same protocol as campus_psi
 assert getattr(program, 'bit_length', 64) >= sel.REQUIRED_BIT_LENGTH, 'compile with -R 64'
 
 args = [int(x) for x in program.args[1:5]]
